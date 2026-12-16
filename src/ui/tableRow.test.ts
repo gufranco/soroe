@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { tableRow } from './tableRow';
 
 describe('tableRow', () => {
-  it('places a row by index and fills one cell per column', () => {
+  it('places a row at its offset and fills one cell per column', () => {
     // Arrange
     const row = {
       game: 'Alpha',
@@ -20,7 +20,7 @@ describe('tableRow', () => {
       doc: document,
       row,
       index: 3,
-      rowHeight: 36,
+      top: 108,
       format: new Intl.NumberFormat('en')
     });
 
@@ -49,7 +49,7 @@ describe('tableRow', () => {
       doc: document,
       row,
       index: 0,
-      rowHeight: 36,
+      top: 108,
       format: new Intl.NumberFormat('en')
     });
 

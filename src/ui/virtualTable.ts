@@ -1,4 +1,6 @@
 import type { DatRow } from '../dat/types';
+import { scrollWindow } from './scrollWindow';
+import { TABLE_GEOMETRY } from './tableGeometry';
 import { tableRow } from './tableRow';
 
 interface TableInput {
@@ -14,14 +16,7 @@ export interface VirtualTable {
   readonly setFormat: (format: Intl.NumberFormat) => void;
 }
 
-const ROW_HEIGHT = 36;
-const OVERSCAN = 8;
 const HEADER_ROWS = 1;
-
-const visibleRange = (region: HTMLElement): { readonly first: number; readonly count: number } => ({
-  first: Math.max(0, Math.floor(region.scrollTop / ROW_HEIGHT) - OVERSCAN),
-  count: Math.ceil(region.clientHeight / ROW_HEIGHT) + OVERSCAN * 2
-});
 
 export const virtualTable = (input: TableInput): VirtualTable => {
   let rows: readonly DatRow[] = [];
@@ -29,16 +24,20 @@ export const virtualTable = (input: TableInput): VirtualTable => {
   let pending = false;
   const draw = (): void => {
     pending = false;
-    const { first, count } = visibleRange(input.region);
+    const { first, count, spacer, shift } = scrollWindow({
+      scrollTop: input.region.scrollTop,
+      viewport: input.region.clientHeight,
+      rows: rows.length
+    });
     input.table.setAttribute('aria-rowcount', String(rows.length + HEADER_ROWS));
-    input.body.style.setProperty('height', `${String(rows.length * ROW_HEIGHT)}px`);
+    input.body.style.setProperty('height', `${String(spacer)}px`);
     input.body.replaceChildren(
       ...rows.slice(first, first + count).map((row, offset) =>
         tableRow({
           doc: input.body.ownerDocument,
           row,
           index: first + offset,
-          rowHeight: ROW_HEIGHT,
+          top: (first + offset) * TABLE_GEOMETRY.rowHeight + shift,
           format
         })
       )
@@ -50,7 +49,7 @@ export const virtualTable = (input: TableInput): VirtualTable => {
       input.requestFrame(draw);
     }
   };
-  input.region.style.setProperty('--row-height', `${String(ROW_HEIGHT)}px`);
+  input.region.style.setProperty('--row-height', `${String(TABLE_GEOMETRY.rowHeight)}px`);
   input.region.addEventListener('scroll', schedule);
   input.observeResize(input.region, schedule);
   return {
