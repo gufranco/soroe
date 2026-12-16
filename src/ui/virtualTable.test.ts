@@ -1,3 +1,4 @@
+import '../styles/main.css';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import type { DatRow } from '../dat/types';
@@ -18,6 +19,7 @@ const harness = (): Harness => {
   region.style.setProperty('overflow', 'auto');
   const table = document.createElement('div');
   const body = document.createElement('div');
+  body.classList.add('table-body');
   table.append(body);
   region.append(table);
   document.body.append(region);
@@ -100,6 +102,29 @@ describe('virtualTable', () => {
     // Assert
     expect(shownIndexes(parts.body)[0]).toBe('94');
     expect(shownIndexes(parts.body)).toHaveLength(36);
+  });
+
+  it('reaches the last of 840,000 rows inside a spacer every engine can scroll', () => {
+    // Arrange
+    const parts = harness();
+    const table = start(parts);
+    table.setRows(rows(840_000));
+    runFrames(parts);
+
+    // Act
+    parts.region.scrollTo({ top: parts.region.scrollHeight });
+    parts.region.dispatchEvent(new Event('scroll'));
+    runFrames(parts);
+
+    // Assert
+    const last = parts.body.lastElementChild;
+    expect(parts.body.getBoundingClientRect().height).toBe(8_000_000);
+    expect(last?.getAttribute('aria-rowindex')).toBe('840001');
+    expect(
+      Math.round(
+        (last?.getBoundingClientRect().bottom ?? 0) - parts.region.getBoundingClientRect().top
+      )
+    ).toBe(360);
   });
 
   it('formats sizes with the format it was last given', () => {
