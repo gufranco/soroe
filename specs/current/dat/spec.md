@@ -41,11 +41,19 @@ What the page does with a DAT the user hands it.
 
 ### Requirement: The page MUST read a DAT in bounded slices whatever its size or the browser
 
-#### Scenario: Full MAME list
+#### Scenario: Full MAME list in every engine
 
-- GIVEN a 269 MB MAME-shaped DAT with 125,000 machines
+- GIVEN a MAME listxml over 300 MB with 140,000 machines and 840,000 ROMs
+- WHEN the user chooses it in Chromium, Firefox or WebKit
+- THEN the page answers a language change while the file is still being read
+- AND the status reports 140,000 games and 840,000 ROMs
+- AND scrolling the table to the end shows the last machine
+
+#### Scenario: Slices
+
+- GIVEN a file of any size
 - WHEN it is read
-- THEN the file is requested in slices of at most 1 MiB, and every machine is read
+- THEN it is requested in slices of at most 1 MiB
 
 ### Requirement: The table MUST stay at 60 frames per second with 100,000 rows
 
@@ -54,6 +62,12 @@ What the page does with a DAT the user hands it.
 - GIVEN a DAT with 100,000 ROMs loaded in Chromium
 - WHEN the user scrolls the table
 - THEN no frame takes longer than 25 ms and fewer than 80 rows exist in the page at any time
+
+#### Scenario: More rows than an engine can lay out
+
+- GIVEN a DAT with 840,000 ROMs, more rows than fit in the tallest element Firefox lays out
+- WHEN the user scrolls the table to the end
+- THEN the last row is shown at the bottom of the table
 
 ### Requirement: The search MUST narrow the rows to games, ROMs and checksums containing the text, ignoring case
 
