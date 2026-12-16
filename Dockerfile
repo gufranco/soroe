@@ -21,7 +21,7 @@ RUN case "${TARGETARCH}" in \
  && ln -s "$(find /opt/pnpm -type f -name pnpm -perm -u+x | head -n 1)" /usr/local/bin/pnpm \
  && pnpm --version
 
-RUN apt-get update \
+RUN apt-get -o Acquire::By-Hash=force -o Acquire::Retries=5 update \
  && apt-get install --yes --no-install-recommends make shellcheck yamllint \
  && rm -rf /var/lib/apt/lists/*
 
