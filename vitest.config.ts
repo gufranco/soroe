@@ -18,6 +18,7 @@ export default mergeConfig(
           test: {
             name: 'unit',
             include: [
+              'src/dat/**/*.test.ts',
               'src/i18n/**/*.test.ts',
               'src/logging/**/*.test.ts',
               'src/settings/**/*.test.ts'
@@ -29,7 +30,7 @@ export default mergeConfig(
           extends: true,
           test: {
             name: 'browser',
-            include: ['src/ui/**/*.test.ts', 'src/main.test.ts'],
+            include: ['src/ui/**/*.test.ts', 'src/worker/**/*.test.ts', 'src/main.test.ts'],
             browser: {
               enabled: true,
               headless: true,

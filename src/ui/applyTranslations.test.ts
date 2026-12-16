@@ -42,6 +42,19 @@ describe('applyTranslations', () => {
     expect(doc.querySelector('title')).toBeNull();
   });
 
+  it('fills placeholders from the arguments stored on each element', () => {
+    // Arrange
+    const doc = page();
+    doc.body.innerHTML =
+      '<p data-i18n="errorInvalidValue" data-arg-name="a.dat" data-arg-line="12" data-arg-detail="rom size=&quot;x&quot;"></p>';
+
+    // Act
+    applyTranslations(doc, Locale.En, '1.0.0');
+
+    // Assert
+    expect(doc.querySelector('p')?.textContent).toBe('a.dat, line 12: invalid value: rom size="x"');
+  });
+
   it('clears an element that names an unknown message', () => {
     // Arrange
     const doc = page();
