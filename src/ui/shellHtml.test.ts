@@ -30,4 +30,25 @@ describe('shellHtml', () => {
     expect(root.querySelector('#status')?.getAttribute('role')).toBe('status');
     expect(root.querySelector('footer [data-i18n="footerVersion"]')).toBeInstanceOf(HTMLElement);
   });
+
+  it('offers a labelled DAT file input and a hidden view with a labelled table', () => {
+    // Arrange
+    const root = document.createElement('div');
+
+    // Act
+    root.innerHTML = shellHtml();
+
+    // Assert
+    expect(root.querySelector('input#dat-file')?.getAttribute('accept')).toBe('.dat,.xml');
+    expect(root.querySelector('label[for="dat-file"]')?.getAttribute('data-i18n')).toBe(
+      'chooseDat'
+    );
+    expect(root.querySelector('#dat-view')?.hasAttribute('hidden')).toBe(true);
+    expect(root.querySelector('[role="region"]')?.getAttribute('tabindex')).toBe('0');
+    expect(
+      [...root.querySelectorAll('[role="columnheader"]')].map((cell) =>
+        cell.getAttribute('data-i18n')
+      )
+    ).toEqual(['columnGame', 'columnItem', 'columnSize', 'columnCrc', 'columnMd5', 'columnSha1']);
+  });
 });

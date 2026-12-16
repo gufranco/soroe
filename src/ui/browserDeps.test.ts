@@ -81,4 +81,41 @@ describe('browserDeps', () => {
     expect(seen).toHaveLength(1);
     expect(seen[0]).toContain(DELIBERATE_LOG);
   });
+
+  it('reads a DAT in a worker it starts on first use', async () => {
+    // Arrange
+    const deps = browserDeps(window);
+    const file = new File(['<datafile><game name="a"/></datafile>'], 'a.dat');
+    await deps.readDat(file);
+
+    // Act
+    const result = await deps.readDat(file);
+
+    // Assert
+    expect(result).toMatchObject({ ok: true, dat: { games: [{ name: 'a' }] } });
+  });
+
+  it('draws on the next animation frame and reports the size of an observed element', async () => {
+    // Arrange
+    const deps = browserDeps(window);
+    const element = document.createElement('div');
+    document.body.append(element);
+
+    // Act
+    const done = Promise.all([
+      new Promise<string>((resolve) => {
+        deps.requestFrame(() => {
+          resolve('drawn');
+        });
+      }),
+      new Promise<string>((resolve) => {
+        deps.observeResize(element, () => {
+          resolve('observed');
+        });
+      })
+    ]);
+
+    // Assert
+    await expect(done).resolves.toEqual(['drawn', 'observed']);
+  });
 });

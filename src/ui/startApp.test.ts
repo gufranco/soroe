@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { readDatFile } from '../dat/readDatFile';
 import type { Logger } from '../logging/createLogger';
 import { startApp } from './startApp';
 import type { AppDeps } from './types';
@@ -36,6 +37,11 @@ const harness = (hash: string, languages: readonly string[] = ['en-US']): Harnes
       onHashChange: (listener) => {
         hashListeners.splice(hashListeners.length, 0, listener);
       },
+      readDat: readDatFile,
+      requestFrame: (draw) => {
+        draw();
+      },
+      observeResize: () => undefined,
       logger,
       version: '9.9.9'
     }
@@ -146,5 +152,21 @@ describe('startApp', () => {
 
     // Assert
     expect(start).toThrow('#app is missing or not a HTMLElement');
+  });
+
+  it('reads a DAT dropped on the page and shows it in the chosen language', async () => {
+    // Arrange
+    const { deps } = harness('#l=pt-BR');
+    startApp(deps);
+    const transfer = new DataTransfer();
+    transfer.items.add(new File(['<datafile><game name="a"/></datafile>'], 'a.dat'));
+
+    // Act
+    deps.doc.dispatchEvent(new DragEvent('drop', { dataTransfer: transfer }));
+
+    // Assert
+    await expect
+      .poll(() => deps.doc.querySelector('#status')?.textContent)
+      .toBe('a.dat: 1 jogos e 0 ROMs.');
   });
 });
