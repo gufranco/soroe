@@ -16,6 +16,10 @@ interface TokenRead {
 
 const LAST_SPACE_CODE = 0x20;
 const QUOTE = '"';
+const BACKSLASH = '\\';
+const ESCAPE = /\\(["\\])/g;
+const OPEN = '(';
+const CLOSE = ')';
 const SNIPPET_LENGTH = 16;
 const MAX_TOKEN_LENGTH = 65_536;
 const PARENS: ReadonlyMap<string, CmproTokenKind.Open | CmproTokenKind.Close> = new Map([
@@ -34,10 +38,26 @@ const skip = (buffer: string, start: number, space: boolean): number => {
   return position;
 };
 
+const isEscaped = (buffer: string, quote: number): boolean => {
+  let backslashes = 0;
+  while (buffer[quote - backslashes - 1] === BACKSLASH) {
+    backslashes += 1;
+  }
+  return backslashes % 2 === 1;
+};
+
+const closingQuote = (buffer: string, start: number): number => {
+  let close = buffer.indexOf(QUOTE, start + 1);
+  while (close !== -1 && isEscaped(buffer, close)) {
+    close = buffer.indexOf(QUOTE, close + 1);
+  }
+  return close;
+};
+
 const readQuoted = (input: ScanInput, start: number, line: number): TokenRead | null => {
-  const close = input.buffer.indexOf(QUOTE, start + 1);
+  const close = closingQuote(input.buffer, start);
   if (close !== -1) {
-    const text = input.buffer.slice(start + 1, close);
+    const text = input.buffer.slice(start + 1, close).replaceAll(ESCAPE, '$1');
     return { token: { kind: CmproTokenKind.Word, text, line }, end: close + 1 };
   }
   if (!input.final && input.buffer.length - start <= MAX_TOKEN_LENGTH) {
@@ -51,13 +71,27 @@ const readQuoted = (input: ScanInput, start: number, line: number): TokenRead | 
   return { token: { kind: CmproTokenKind.Failure, error }, end: input.buffer.length };
 };
 
+const count = (text: string, mark: string): number => text.split(mark).length - 1;
+
+const wordLength = (text: string): number => {
+  let length = text.length;
+  let unbalanced = count(text, CLOSE) - count(text, OPEN);
+  while (unbalanced > 0 && text[length - 1] === CLOSE) {
+    length -= 1;
+    unbalanced -= 1;
+  }
+  return text[length - 1] === OPEN ? length - 1 : length;
+};
+
 const readWord = (input: ScanInput, start: number, line: number): TokenRead | null => {
   const end = skip(input.buffer, start, false);
   if (end === input.buffer.length && !input.final && end - start <= MAX_TOKEN_LENGTH) {
     return null;
   }
-  const text = input.buffer.slice(start, end);
-  return { token: { kind: PARENS.get(text) ?? CmproTokenKind.Word, text, line }, end };
+  const word = input.buffer.slice(start, end);
+  const paren = PARENS.get(word.charAt(0));
+  const text = paren === undefined ? word.slice(0, wordLength(word)) : word.charAt(0);
+  return { token: { kind: paren ?? CmproTokenKind.Word, text, line }, end: start + text.length };
 };
 
 const readToken = (input: ScanInput, start: number, line: number): TokenRead | null =>

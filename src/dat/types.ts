@@ -60,7 +60,7 @@ export interface DatBiosSet {
 
 export interface DatRom {
   readonly name: string;
-  readonly size: number;
+  readonly size: number | null;
   readonly crc: string;
   readonly md5: string;
   readonly sha1: string;

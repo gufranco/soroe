@@ -1,3 +1,4 @@
+import { DIGEST_LENGTH } from '../digestLength';
 import { RomStatus } from '../romStatus';
 import type { DatGame } from '../types';
 import { AttributeRule } from './attributeRule';
@@ -8,7 +9,6 @@ const STATUSES = Object.values(RomStatus);
 
 const rom: ElementSpec<DatGame> = {
   rules: {
-    name: AttributeRule.Required,
     size: AttributeRule.Size,
     crc: AttributeRule.Crc32,
     md5: AttributeRule.Md5,
@@ -23,10 +23,10 @@ const rom: ElementSpec<DatGame> = {
       {
         name: attributeValue.text(attributes, 'name'),
         size: attributeValue.size(attributes, 'size'),
-        crc: attributeValue.digest(attributes, 'crc'),
-        md5: attributeValue.digest(attributes, 'md5'),
-        sha1: attributeValue.digest(attributes, 'sha1'),
-        sha256: attributeValue.digest(attributes, 'sha256'),
+        crc: attributeValue.digest(attributes, 'crc', DIGEST_LENGTH.crc),
+        md5: attributeValue.digest(attributes, 'md5', DIGEST_LENGTH.md5),
+        sha1: attributeValue.digest(attributes, 'sha1', DIGEST_LENGTH.sha1),
+        sha256: attributeValue.digest(attributes, 'sha256', DIGEST_LENGTH.sha256),
         merge: attributeValue.text(attributes, 'merge'),
         status: attributeValue.choice(attributes, 'status', STATUSES, RomStatus.Good),
         date: attributeValue.text(attributes, 'date')
@@ -48,8 +48,8 @@ const disk: ElementSpec<DatGame> = {
       ...game.disks,
       {
         name: attributeValue.text(attributes, 'name'),
-        md5: attributeValue.digest(attributes, 'md5'),
-        sha1: attributeValue.digest(attributes, 'sha1'),
+        md5: attributeValue.digest(attributes, 'md5', DIGEST_LENGTH.md5),
+        sha1: attributeValue.digest(attributes, 'sha1', DIGEST_LENGTH.sha1),
         merge: attributeValue.text(attributes, 'merge'),
         status: attributeValue.choice(attributes, 'status', STATUSES, RomStatus.Good)
       }

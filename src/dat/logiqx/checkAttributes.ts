@@ -1,4 +1,6 @@
 import { DatErrorCode } from '../datErrorCode';
+import { DIGEST_LENGTH } from '../digestLength';
+import { normalizeDigest } from '../normalizeDigest';
 import type { DatError } from '../types';
 import type { XmlAttributes } from '../xml/types';
 import { AttributeRule } from './attributeRule';
@@ -17,10 +19,6 @@ interface Problem {
 }
 
 const SIZE = /^\d+$/;
-const CRC32 = /^[0-9a-fA-F]{8}$/;
-const MD5 = /^[0-9a-fA-F]{32}$/;
-const SHA1 = /^[0-9a-fA-F]{40}$/;
-const SHA256 = /^[0-9a-fA-F]{64}$/;
 
 const missing = (where: string): Problem => ({
   code: DatErrorCode.MissingAttribute,
@@ -32,18 +30,14 @@ const invalid = (where: string, value: string): Problem => ({
   detail: `${where}="${value}"`
 });
 
-const digest = (where: string, value: string | undefined, pattern: RegExp): Problem | null =>
-  value === undefined || value === '' || pattern.test(value) ? null : invalid(where, value);
+const digest = (where: string, value: string | undefined, length: number): Problem | null =>
+  value === undefined || normalizeDigest(value, length) !== null ? null : invalid(where, value);
 
 const required = (where: string, value: string | undefined): Problem | null =>
   value === undefined || value === '' ? missing(where) : null;
 
-const size = (where: string, value: string | undefined): Problem | null => {
-  if (value === undefined) {
-    return missing(where);
-  }
-  return SIZE.test(value) ? null : invalid(where, value);
-};
+const size = (where: string, value: string | undefined): Problem | null =>
+  value === undefined || SIZE.test(value) ? null : invalid(where, value);
 
 const choice = (
   where: string,
@@ -66,13 +60,13 @@ const problemWith = (
     case AttributeRule.Size:
       return size(where, value);
     case AttributeRule.Crc32:
-      return digest(where, value, CRC32);
+      return digest(where, value, DIGEST_LENGTH.crc);
     case AttributeRule.Md5:
-      return digest(where, value, MD5);
+      return digest(where, value, DIGEST_LENGTH.md5);
     case AttributeRule.Sha1:
-      return digest(where, value, SHA1);
+      return digest(where, value, DIGEST_LENGTH.sha1);
     case AttributeRule.Sha256:
-      return digest(where, value, SHA256);
+      return digest(where, value, DIGEST_LENGTH.sha256);
     case AttributeRule.YesNo:
       return choice(where, value, ['yes', 'no']);
   }

@@ -89,7 +89,7 @@ describe('logiqxStep', () => {
     const runs = [
       [open('datafile', { debug: 'maybe' })],
       [open('datafile'), open('game')],
-      [open('datafile'), open('game', { name: 'a' }), open('rom', { name: 'b' })],
+      [open('datafile'), open('game', { name: 'a' }), open('rom', { name: 'b', size: 'big' })],
       [open('datafile'), open('header'), open('clrmamepro', { forcemerging: 'all' })]
     ];
 
@@ -108,7 +108,7 @@ describe('logiqxStep', () => {
       },
       {
         kind: LogiqxItemKind.Failure,
-        error: { code: DatErrorCode.MissingAttribute, line: 1, detail: 'rom size' }
+        error: { code: DatErrorCode.InvalidValue, line: 1, detail: 'rom size="big"' }
       },
       {
         kind: LogiqxItemKind.Failure,

@@ -42,6 +42,46 @@ describe('readCmpro', () => {
     expect(result).toMatchObject({ ok: true, dat: { games: { length: 5 } } });
   });
 
+  it('reads the loose shapes published text DATs use', async () => {
+    // Arrange
+    const chunks = [
+      String.raw`game (
+	name Puzzle(v2.1)
+	description "the \"secret\" level"
+	rom ( name "a.dsk" size 4096 crc 9AB12C sha1 2fd4e1c67a2d28fced849ee1bb76e7391b93eb1 )
+	rom ( crc 0012345678 )
+	rom ( name "b.iso" serial "SLX-0042")
+)
+`
+    ];
+
+    // Act
+    const result = await read(chunks);
+
+    // Assert
+    expect(result).toMatchObject({
+      ok: true,
+      dat: {
+        games: [
+          {
+            name: 'Puzzle(v2.1)',
+            description: 'the "secret" level',
+            roms: [
+              {
+                name: 'a.dsk',
+                size: 4096,
+                crc: '009ab12c',
+                sha1: '02fd4e1c67a2d28fced849ee1bb76e7391b93eb1'
+              },
+              { name: '', size: null, crc: '12345678' },
+              { name: 'b.iso', size: null, crc: '' }
+            ]
+          }
+        ]
+      }
+    });
+  });
+
   it('skips top-level blocks that hold no header or game', async () => {
     // Arrange
     const chunks = ['emulator (\n\tname x\n)\ngame ( name a )\n'];

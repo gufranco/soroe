@@ -28,6 +28,43 @@ describe('scanCmpro', () => {
     expect(scanned.at(-1)).toMatchObject({ end: buffer.length, line: 10 });
   });
 
+  it('reads escaped quotes and backslashes inside a quoted value', () => {
+    // Arrange
+    const buffer = String.raw`description "the \"best\" ending \\ part" next`;
+
+    // Act
+    const scanned = Array.from(scanCmpro({ buffer, line: 1, final: true }));
+
+    // Assert
+    expect(scanned.map((item) => item.token)).toEqual([
+      { kind: CmproTokenKind.Word, text: 'description', line: 1 },
+      { kind: CmproTokenKind.Word, text: String.raw`the "best" ending \ part`, line: 1 },
+      { kind: CmproTokenKind.Word, text: 'next', line: 1 }
+    ]);
+  });
+
+  it('splits parentheses glued to a word unless the word holds them in pairs', () => {
+    // Arrange
+    const buffer = 'rom( name Farmyfarm(v1.0) crc 1234abcd)) "x")';
+
+    // Act
+    const scanned = Array.from(scanCmpro({ buffer, line: 1, final: true }));
+
+    // Assert
+    expect(scanned.map((item) => item.token)).toEqual([
+      { kind: CmproTokenKind.Word, text: 'rom', line: 1 },
+      { kind: CmproTokenKind.Open, text: '(', line: 1 },
+      { kind: CmproTokenKind.Word, text: 'name', line: 1 },
+      { kind: CmproTokenKind.Word, text: 'Farmyfarm(v1.0)', line: 1 },
+      { kind: CmproTokenKind.Word, text: 'crc', line: 1 },
+      { kind: CmproTokenKind.Word, text: '1234abcd', line: 1 },
+      { kind: CmproTokenKind.Close, text: ')', line: 1 },
+      { kind: CmproTokenKind.Close, text: ')', line: 1 },
+      { kind: CmproTokenKind.Word, text: 'x', line: 1 },
+      { kind: CmproTokenKind.Close, text: ')', line: 1 }
+    ]);
+  });
+
   it('stops before a word that the next chunk may continue', () => {
     // Arrange
     const buffer = 'rom ( na';
