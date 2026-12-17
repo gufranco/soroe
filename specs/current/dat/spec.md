@@ -39,6 +39,12 @@ What the page does with a DAT the user hands it.
 - WHEN the user chooses it
 - THEN the first ROM is a bad dump, the second has no dump, and the resource is a BIOS set
 
+#### Scenario: Loose shapes in published text DATs
+
+- GIVEN a text DAT with a ROM that has no size or name, a CRC32 missing its leading zero, a description holding `\"` escaped quotes, and an unquoted name such as `Puzzle(v2.1)`
+- WHEN the user chooses it
+- THEN the DAT loads, the CRC32 reads as eight digits with the zero restored, the description shows the quotes, and the name keeps its parentheses
+
 ### Requirement: The page MUST name the file and the line where reading stopped and load nothing from a broken DAT
 
 #### Scenario: Invalid attribute value

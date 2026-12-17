@@ -44,7 +44,22 @@ describe('checkAttributes', () => {
 
   it('accepts optional attributes that are absent or empty digests', () => {
     // Arrange
-    const attributes = { name: 'a', size: '0', crc: '', md5: '' };
+    const attributes = { name: 'a', crc: '', md5: '' };
+
+    // Act
+    const problem = check(attributes);
+
+    // Assert
+    expect(problem).toBeNull();
+  });
+
+  it('accepts digests that lost or gained leading zeros', () => {
+    // Arrange
+    const attributes = {
+      ...VALID,
+      crc: '6DF91AD',
+      sha1: '0074591cc9501af93873f9a5d3eb12da12c0723bbc'
+    };
 
     // Act
     const problem = check(attributes);
@@ -55,7 +70,7 @@ describe('checkAttributes', () => {
 
   it('names a missing or empty required attribute', () => {
     // Arrange
-    const cases = [{ size: '1' }, { name: '', size: '1' }, { name: 'a' }];
+    const cases = [{ size: '1' }, { name: '', size: '1' }];
 
     // Act
     const problems = cases.map(check);
@@ -63,8 +78,7 @@ describe('checkAttributes', () => {
     // Assert
     expect(problems).toEqual([
       { code: DatErrorCode.MissingAttribute, line: 7, detail: 'rom name' },
-      { code: DatErrorCode.MissingAttribute, line: 7, detail: 'rom name' },
-      { code: DatErrorCode.MissingAttribute, line: 7, detail: 'rom size' }
+      { code: DatErrorCode.MissingAttribute, line: 7, detail: 'rom name' }
     ]);
   });
 
@@ -72,10 +86,10 @@ describe('checkAttributes', () => {
     // Arrange
     const cases = [
       { ...VALID, size: '0x10' },
-      { ...VALID, crc: '46df91a' },
+      { ...VALID, crc: '146df91ad' },
       { ...VALID, md5: 'z84f1e457749cdec86183189bd88ce69' },
-      { ...VALID, sha1: '74591cc9501af93873f9a5d3eb12da12c0723bb' },
-      { ...VALID, sha256: 'abc' },
+      { ...VALID, sha1: '174591cc9501af93873f9a5d3eb12da12c0723bbc' },
+      { ...VALID, sha256: 'abc-' },
       { ...VALID, default: 'true' },
       { ...VALID, status: 'verified' }
     ];
@@ -86,7 +100,7 @@ describe('checkAttributes', () => {
     // Assert
     expect(problems).toEqual([
       { code: DatErrorCode.InvalidValue, line: 7, detail: 'rom size="0x10"' },
-      { code: DatErrorCode.InvalidValue, line: 7, detail: 'rom crc="46df91a"' },
+      { code: DatErrorCode.InvalidValue, line: 7, detail: 'rom crc="146df91ad"' },
       {
         code: DatErrorCode.InvalidValue,
         line: 7,
@@ -95,9 +109,9 @@ describe('checkAttributes', () => {
       {
         code: DatErrorCode.InvalidValue,
         line: 7,
-        detail: 'rom sha1="74591cc9501af93873f9a5d3eb12da12c0723bb"'
+        detail: 'rom sha1="174591cc9501af93873f9a5d3eb12da12c0723bbc"'
       },
-      { code: DatErrorCode.InvalidValue, line: 7, detail: 'rom sha256="abc"' },
+      { code: DatErrorCode.InvalidValue, line: 7, detail: 'rom sha256="abc-"' },
       { code: DatErrorCode.InvalidValue, line: 7, detail: 'rom default="true"' },
       { code: DatErrorCode.InvalidValue, line: 7, detail: 'rom status="verified"' }
     ]);
