@@ -11,7 +11,7 @@ export const JA: Messages = {
   privacyNote: 'ファイルがこのページの外に出ることはありません。',
   footerVersion: 'バージョン {version}',
   dropPrompt:
-    'Logiqx XML、ClrMamePro テキスト形式、RomCenter 形式、DOSCenter 形式のいずれかの DAT をこのページのどこかにドロップするか、ファイルを選んでください。',
+    'Logiqx XML、ClrMamePro テキスト形式、RomCenter 形式、DOSCenter 形式、OfflineList 形式のいずれかの DAT をこのページのどこかにドロップするか、ファイルを選んでください。',
   chooseDat: 'DAT ファイルを選ぶ',
   encodingLabel: '文字コード',
   encodingAutomatic: '自動判別',
@@ -74,7 +74,7 @@ export const JA: Messages = {
   errorUnclosedElement:
     '{name} の {line} 行目: <{detail}> が閉じられる前にファイルが終わっています。',
   errorUnsupportedRoot:
-    '{name} の {line} 行目: <{detail}> は DAT ではありません。Logiqx の DAT は <datafile> か <mame> で始まります。',
+    '{name} の {line} 行目: <{detail}> は DAT ではありません。Logiqx の DAT は <datafile> か <mame> で、OfflineList の DAT は <dat> で始まります。',
   errorMissingAttribute: '{name} の {line} 行目: 必須の属性がありません: {detail}',
   errorInvalidValue: '{name} の {line} 行目: 値が正しくありません: {detail}',
   errorUnterminatedString:

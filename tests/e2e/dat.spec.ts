@@ -9,6 +9,7 @@ import { cmproText } from '../fixtures/cmproText';
 import { fakeGames } from '../fixtures/fakeGames';
 import type { FixtureGame } from '../fixtures/logiqxXml';
 import { logiqxXml } from '../fixtures/logiqxXml';
+import { offlineListXml } from '../fixtures/offlineListXml';
 import { dosCenterText } from '../fixtures/dosCenterText';
 import { romCenterText } from '../fixtures/romCenterText';
 import { seedFromName } from '../fixtures/seedFromName';
@@ -407,6 +408,58 @@ test('names the line of a broken DOSCenter DAT', async ({ page }) => {
   // Assert
   await expect(page.locator('#status')).toHaveText(
     'broken.dc.dat, line 5: "file ( name A.EXE size 1" is not a line of a DOSCenter DAT.'
+  );
+  await expect(page.getByRole('region', { name: 'DAT summary' })).toBeHidden();
+  expect(watched.problems).toEqual([]);
+});
+
+test('shows the summary and rows of an OfflineList DAT', async ({ page }) => {
+  // Arrange
+  const watched = await openPage(page);
+  const games = fakeGames(7, 2);
+  const text = offlineListXml({ name: 'ADVANsCEne GBA', version: '1842', clrmamepro: '', games });
+
+  // Act
+  await choose(page, { name: 'gba.xml', mimeType: 'text/xml', buffer: Buffer.from(text) });
+
+  // Assert
+  await expect(page.locator('#status')).toHaveText('gba.xml loaded. Games: 7, ROMs: 14.');
+  const summary = page.getByRole('region', { name: 'DAT summary' });
+  await expect(summary.getByRole('definition')).toHaveText([
+    'ADVANsCEne GBA',
+    'ADVANsCEne GBA',
+    '1842',
+    'Not set',
+    '7',
+    '14',
+    '0',
+    'Not set',
+    'Not set',
+    'UTF-8'
+  ]);
+  await expect(page.getByText('Rows: 14 of 14')).toBeVisible();
+  await expect(bodyRows(page).first()).toContainText(`${games[0]?.name ?? 'missing game'}.gba`);
+  expect(watched.problems).toEqual([]);
+  expect(watched.foreignRequests).toEqual([]);
+});
+
+test('names the line of a broken OfflineList DAT', async ({ page }) => {
+  // Arrange
+  const watched = await openPage(page);
+  const broken = {
+    name: 'broken.xml',
+    mimeType: 'text/xml',
+    buffer: Buffer.from(
+      '<dat>\n<games>\n<game>\n<title>a</title>\n<files>\n<romCRC extension=".gb">nope</romCRC>\n</files>\n</game>\n</games>\n</dat>\n'
+    )
+  };
+
+  // Act
+  await choose(page, broken);
+
+  // Assert
+  await expect(page.locator('#status')).toHaveText(
+    'broken.xml, line 6: invalid value: romCRC crc="nope"'
   );
   await expect(page.getByRole('region', { name: 'DAT summary' })).toBeHidden();
   expect(watched.problems).toEqual([]);

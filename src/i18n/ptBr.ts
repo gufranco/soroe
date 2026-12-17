@@ -11,7 +11,7 @@ export const PT_BR: Messages = {
   privacyNote: 'Seus arquivos nunca saem desta página.',
   footerVersion: 'Versão {version}',
   dropPrompt:
-    'Solte um DAT Logiqx XML, de texto do ClrMamePro, RomCenter ou DOSCenter em qualquer lugar desta página, ou escolha um.',
+    'Solte um DAT Logiqx XML, de texto do ClrMamePro, RomCenter, DOSCenter ou OfflineList em qualquer lugar desta página, ou escolha um.',
   chooseDat: 'Escolher um arquivo DAT',
   encodingLabel: 'Codificação do texto',
   encodingAutomatic: 'Detectar automaticamente',
@@ -75,7 +75,7 @@ export const PT_BR: Messages = {
   errorUnknownEntity: '{name}, linha {line}: referência de caractere desconhecida {detail}',
   errorUnclosedElement: '{name}, linha {line}: o arquivo termina antes de <{detail}> ser fechado.',
   errorUnsupportedRoot:
-    '{name}, linha {line}: <{detail}> não é um DAT; um DAT Logiqx começa com <datafile> ou <mame>.',
+    '{name}, linha {line}: <{detail}> não é um DAT; um DAT Logiqx começa com <datafile> ou <mame>, e um DAT OfflineList com <dat>.',
   errorMissingAttribute: '{name}, linha {line}: atributo obrigatório ausente: {detail}',
   errorInvalidValue: '{name}, linha {line}: valor inválido: {detail}',
   errorUnterminatedString:

@@ -6,7 +6,7 @@ Open it at https://gufranco.github.io/soroe/.
 
 ## Use it
 
-soroe is in early development. Today it reads one DAT at a time, in Logiqx XML or ClrMamePro text, the formats No-Intro, Redump, TOSEC and MAME publish, or in RomCenter's or DOSCenter's format.
+soroe is in early development. Today it reads one DAT at a time, in Logiqx XML or ClrMamePro text, the formats No-Intro, Redump, TOSEC and MAME publish, or in the RomCenter, DOSCenter or OfflineList format.
 
 1. Choose a DAT with the button, or drop it anywhere on the page.
 2. Read the summary: name, version, author, game, ROM and disk counts, merging mode, header rule and text encoding.
