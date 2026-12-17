@@ -5,6 +5,7 @@ import { faker } from '@faker-js/faker';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
+import { cmproText } from '../fixtures/cmproText';
 import { fakeGames } from '../fixtures/fakeGames';
 import type { FixtureGame } from '../fixtures/logiqxXml';
 import { logiqxXml } from '../fixtures/logiqxXml';
@@ -116,6 +117,60 @@ test('names the line of a broken DAT', async ({ page }) => {
   // Assert
   await expect(page.getByRole('status')).toHaveText(
     'broken.dat, line 3: invalid value: rom size="big"'
+  );
+  await expect(page.getByRole('region', { name: 'DAT summary' })).toBeHidden();
+  expect(watched.problems).toEqual([]);
+});
+
+test('shows the summary and rows of a ClrMamePro text DAT', async ({ page }) => {
+  // Arrange
+  const watched = await openPage(page);
+  const games = fakeGames(12, 3);
+  const text = cmproText({
+    name: 'Nintendo - Game Boy',
+    version: '20261217-000000',
+    clrmamepro: 'header="No-Intro_GB.xml" forcemerging="full"',
+    games
+  });
+
+  // Act
+  await choose(page, { name: 'gb.txt.dat', mimeType: 'text/plain', buffer: Buffer.from(text) });
+
+  // Assert
+  await expect(page.getByRole('status')).toHaveText('gb.txt.dat: 12 games and 36 ROMs.');
+  const summary = page.getByRole('region', { name: 'DAT summary' });
+  await expect(summary.getByRole('definition')).toHaveText([
+    'Nintendo - Game Boy',
+    'Nintendo - Game Boy',
+    '20261217-000000',
+    'soroe fixture',
+    '12',
+    '36',
+    '0',
+    'Merged',
+    'No-Intro_GB.xml'
+  ]);
+  await expect(page.getByText('36 of 36 rows')).toBeVisible();
+  await expect(bodyRows(page).first()).toContainText(games[0]?.name ?? 'missing game');
+  expect(watched.problems).toEqual([]);
+  expect(watched.foreignRequests).toEqual([]);
+});
+
+test('names the line of a broken ClrMamePro text DAT', async ({ page }) => {
+  // Arrange
+  const watched = await openPage(page);
+  const broken = {
+    name: 'broken.dat',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('clrmamepro (\n\tname "x"\n)\n\ngame (\n\tname a\n')
+  };
+
+  // Act
+  await choose(page, broken);
+
+  // Assert
+  await expect(page.getByRole('status')).toHaveText(
+    'broken.dat, line 5: the file ends before this game block is closed.'
   );
   await expect(page.getByRole('region', { name: 'DAT summary' })).toBeHidden();
   expect(watched.problems).toEqual([]);

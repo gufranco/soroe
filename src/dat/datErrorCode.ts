@@ -10,5 +10,8 @@ export enum DatErrorCode {
   UnclosedElement = 'unclosed-element',
   UnsupportedRoot = 'unsupported-root',
   MissingAttribute = 'missing-attribute',
-  InvalidValue = 'invalid-value'
+  InvalidValue = 'invalid-value',
+  UnterminatedString = 'unterminated-string',
+  OutOfPlace = 'out-of-place',
+  UnclosedBlock = 'unclosed-block'
 }

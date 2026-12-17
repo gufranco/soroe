@@ -48,6 +48,9 @@ export interface Messages {
   readonly errorUnsupportedRoot: string;
   readonly errorMissingAttribute: string;
   readonly errorInvalidValue: string;
+  readonly errorUnterminatedString: string;
+  readonly errorOutOfPlace: string;
+  readonly errorUnclosedBlock: string;
 }
 
 export type MessageKey = keyof Messages;

@@ -1,14 +1,11 @@
-import type { DatFile, DatResult } from '../types';
+import { collectDat } from '../collectDat';
+import type { DatResult } from '../types';
 import type { XmlEvent } from '../xml/types';
-import { EMPTY_HEADER } from './emptyHeader';
 import { LogiqxItemKind } from './logiqxItemKind';
 import { logiqxStep } from './logiqxStep';
 import type { LogiqxItem, LogiqxState } from './types';
 
-type FailureItem = Extract<LogiqxItem, { readonly kind: LogiqxItemKind.Failure }>;
-
 const START: LogiqxState = { path: [], header: null, game: null, text: '' };
-const EMPTY_DAT: DatFile = { build: '', debug: false, header: EMPTY_HEADER, games: [] };
 
 function* stepEvents(
   start: LogiqxState,
@@ -40,27 +37,5 @@ async function* logiqxItems(
   }
 }
 
-const isFailure = (item: LogiqxItem): item is FailureItem => item.kind === LogiqxItemKind.Failure;
-
-const applyItem = (dat: DatFile, item: LogiqxItem): DatFile => {
-  switch (item.kind) {
-    case LogiqxItemKind.Root:
-      return { ...dat, build: item.build, debug: item.debug };
-    case LogiqxItemKind.Header:
-      return { ...dat, header: item.header };
-    default:
-      return dat;
-  }
-};
-
-export const readLogiqx = async (
-  batches: AsyncIterable<readonly XmlEvent[]>
-): Promise<DatResult> => {
-  const items = await Array.fromAsync(logiqxItems(batches));
-  const failure = items.find(isFailure);
-  if (failure !== undefined) {
-    return { ok: false, error: failure.error };
-  }
-  const games = items.flatMap((item) => (item.kind === LogiqxItemKind.Game ? [item.game] : []));
-  return { ok: true, dat: { ...items.reduce(applyItem, EMPTY_DAT), games } };
-};
+export const readLogiqx = (batches: AsyncIterable<readonly XmlEvent[]>): Promise<DatResult> =>
+  collectDat(logiqxItems(batches));
