@@ -11,7 +11,7 @@ export const PT_BR: Messages = {
   privacyNote: 'Seus arquivos nunca saem desta página.',
   footerVersion: 'Versão {version}',
   dropPrompt:
-    'Solte um DAT Logiqx XML, de texto do ClrMamePro ou RomCenter em qualquer lugar desta página, ou escolha um.',
+    'Solte um DAT Logiqx XML, de texto do ClrMamePro, RomCenter ou DOSCenter em qualquer lugar desta página, ou escolha um.',
   chooseDat: 'Escolher um arquivo DAT',
   encodingLabel: 'Codificação do texto',
   encodingAutomatic: 'Detectar automaticamente',
@@ -88,5 +88,7 @@ export const PT_BR: Messages = {
   errorMalformedSetting:
     '{name}, linha {line}: "{detail}" não é uma configuração chave=valor de um DAT RomCenter.',
   errorMalformedRomLine:
-    '{name}, linha {line}: uma linha de ROM do RomCenter começa com \u00AC e tem dez campos separados por \u00AC: "{detail}"'
+    '{name}, linha {line}: uma linha de ROM do RomCenter começa com \u00AC e tem dez campos separados por \u00AC: "{detail}"',
+  errorMalformedDosCenterLine:
+    '{name}, linha {line}: "{detail}" não é uma linha de um DAT DOSCenter.'
 };

@@ -66,6 +66,27 @@ What the page does with a DAT the user hands it.
 - WHEN the user chooses it
 - THEN the status line names the file, the line number and what is wrong, and no summary is shown
 
+### Requirement: The page MUST read a DOSCenter DAT and show its header, counts and rows
+
+#### Scenario: DOSCenter DAT
+
+- GIVEN a DAT that starts with a `DOSCenter (` block of `Key: value` lines, followed by `game (` blocks holding a `name` line and one-line `file ( ... )` entries
+- WHEN the user chooses it
+- THEN the summary shows the header name, description, version and author and the counts
+- AND the table lists every file with its size and CRC32, under the game named by the block
+
+#### Scenario: Unquoted names and file dates
+
+- GIVEN a file entry whose unquoted name holds spaces, followed by `size`, a `date` with its time, and `crc`
+- WHEN the user chooses the DAT
+- THEN the ROM keeps the whole name and records the date and time
+
+#### Scenario: A line the page cannot read
+
+- GIVEN a DOSCenter DAT with a header line that is not `Key: value`, a file entry that does not close on its line, a line outside any block, or a block the file never closes
+- WHEN the user chooses it
+- THEN the status line names the file, the line number and the problem, and no summary is shown
+
 ### Requirement: The page MUST read a DAT in the text encoding it was saved in and name that encoding
 
 #### Scenario: UTF-16 with a byte order mark

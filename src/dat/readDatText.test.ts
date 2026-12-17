@@ -61,6 +61,27 @@ describe('readDatText', () => {
     });
   });
 
+  it('reads a DOSCenter DAT that starts after blank lines and names lines from the file start', async () => {
+    // Arrange
+    const chunks = [
+      '\r\n',
+      'doscenter (\r\nName: DOS\r\n)\r\ngame (\r\nname a.zip\r\n',
+      'file ( name A.EXE size 16 crc 0000abcd )\r\n)\r\n'
+    ];
+
+    // Act
+    const result = await readDatText(chunksOf(chunks));
+
+    // Assert
+    expect(result).toMatchObject({
+      ok: true,
+      dat: {
+        header: { name: 'DOS' },
+        games: [{ name: 'a.zip', roms: [{ name: 'A.EXE', size: 16, crc: '0000abcd' }] }]
+      }
+    });
+  });
+
   it('reads an empty file as XML and says it has no element', async () => {
     // Arrange
     const chunks = [' \n'];

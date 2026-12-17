@@ -74,6 +74,7 @@ export interface Messages {
   readonly errorOutsideSection: string;
   readonly errorMalformedSetting: string;
   readonly errorMalformedRomLine: string;
+  readonly errorMalformedDosCenterLine: string;
 }
 
 export type MessageKey = keyof Messages;
