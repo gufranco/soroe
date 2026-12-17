@@ -73,11 +73,17 @@ What the page does with a DAT the user hands it.
 - WHEN the user picks Shift_JIS in the text encoding picker
 - THEN the page reads the same file again, the game names read correctly, the summary names Shift_JIS, and the notice disappears
 
-#### Scenario: The choice stays
+#### Scenario: A choice made before any DAT
 
-- GIVEN the user picked an encoding
+- GIVEN no DAT is open and the user picked Shift_JIS
+- WHEN a DAT is chosen
+- THEN it is read as Shift_JIS
+
+#### Scenario: A new DAT is detected again
+
+- GIVEN a DAT is open in an encoding the user picked
 - WHEN another DAT is chosen
-- THEN it is read in the picked encoding until the user picks another one or Detect automatically
+- THEN its encoding is detected as if nothing had been picked, and the picker shows Detect automatically, so a choice made for one file never misreads the next
 
 #### Scenario: Counts of one
 

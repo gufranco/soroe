@@ -158,7 +158,7 @@ test('shows the summary and rows of a ClrMamePro text DAT', async ({ page }) => 
   expect(watched.foreignRequests).toEqual([]);
 });
 
-const accentedDat = (encoding: 'utf16le' | 'latin1'): { name: string; text: string } => {
+const accentedDat = (encoding: 'utf16le' | 'latin1' | 'utf8'): { name: string; text: string } => {
   const games = fakeGames(1, 1).map((game) => ({ ...game, name: `${game.name} café` }));
   const text = logiqxXml({
     name: 'Nintendo - Game Boy',
@@ -264,6 +264,32 @@ test('warns about a guessed encoding and reads the DAT again in the chosen one',
   await expect(summary.getByRole('definition').last()).toHaveText('Shift_JIS');
   await expect(bodyRows(page).first()).toContainText(dat.name);
   await expect(page.getByLabel('Text encoding')).toHaveValue('shift_jis');
+  expect(watched.problems).toEqual([]);
+});
+
+test('detects the encoding of the next DAT after one was picked for the open DAT', async ({
+  page
+}) => {
+  // Arrange
+  const watched = await openPage(page);
+  const sonic = shiftJisDat((games) =>
+    cmproText({ name: 'Sega - Mega Drive', version: '1', clrmamepro: '', games })
+  );
+  await choose(page, sonic.file);
+  await pickEncoding(page, 'Shift_JIS');
+  await expect(bodyRows(page).first()).toContainText(sonic.name);
+  const accented = accentedDat('utf8');
+
+  // Act
+  await choose(page, { name: 'gb.dat', mimeType: 'text/xml', buffer: Buffer.from(accented.text) });
+
+  // Assert
+  await expect(page.locator('#status')).toHaveText('gb.dat loaded. Games: 1, ROMs: 1.');
+  await expect(bodyRows(page).first()).toContainText(accented.name);
+  const summary = page.getByRole('region', { name: 'DAT summary' });
+  await expect(summary.getByRole('definition').last()).toHaveText('UTF-8');
+  await expect(page.getByLabel('Text encoding')).toHaveValue('');
+  await expect(page.getByText(GUESS_HINT)).toBeHidden();
   expect(watched.problems).toEqual([]);
 });
 

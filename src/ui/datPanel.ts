@@ -174,12 +174,17 @@ const createStore = (context: Context): Store => {
   };
 };
 
-const readFile = (context: Context, store: Store, file: File): void => {
+interface ReadRequest {
+  readonly file: File;
+  readonly chosen: TextEncoding | null;
+}
+
+const readFile = (context: Context, store: Store, { file, chosen }: ReadRequest): void => {
   const reads = store.get().reads + 1;
   const current = (): boolean => store.get().reads === reads;
-  store.update({ reads, file, status: panelStatus.reading(file.name), decoding: null });
+  store.update({ reads, file, chosen, status: panelStatus.reading(file.name), decoding: null });
   context.deps
-    .readDat(file, store.get().chosen)
+    .readDat(file, chosen)
     .then((result) => {
       if (current()) {
         store.update(afterRead(file.name, result, context.elements.search.value));
@@ -201,6 +206,9 @@ const chosenEncoding = (value: string): TextEncoding | null | undefined => {
   return value === AUTOMATIC ? null : undefined;
 };
 
+const choiceForNewFile = (state: PanelState): TextEncoding | null =>
+  state.file === null ? state.chosen : null;
+
 const listenForEncoding = (context: Context, store: Store): void => {
   const { encoding } = context.elements;
   encoding.addEventListener('change', () => {
@@ -209,11 +217,12 @@ const listenForEncoding = (context: Context, store: Store): void => {
       context.deps.logger.error({ value: encoding.value }, 'unsupported text encoding chosen');
       return;
     }
-    store.update({ chosen });
     const { file } = store.get();
-    if (file !== null) {
-      readFile(context, store, file);
+    if (file === null) {
+      store.update({ chosen });
+      return;
     }
+    readFile(context, store, { file, chosen });
   });
 };
 
@@ -228,7 +237,7 @@ export const datPanel = (input: PanelInput): DatPanel => {
   listenForFiles(
     context,
     (file) => {
-      readFile(context, store, file);
+      readFile(context, store, { file, chosen: choiceForNewFile(store.get()) });
     },
     () => {
       store.update({ status: panelStatus.tooMany });
