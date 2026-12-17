@@ -11,7 +11,7 @@ export const JA: Messages = {
   privacyNote: 'ファイルがこのページの外に出ることはありません。',
   footerVersion: 'バージョン {version}',
   dropPrompt:
-    'Logiqx XML か ClrMamePro テキスト形式の DAT をこのページのどこかにドロップするか、ファイルを選んでください。',
+    'Logiqx XML、ClrMamePro テキスト形式、RomCenter 形式のいずれかの DAT をこのページのどこかにドロップするか、ファイルを選んでください。',
   chooseDat: 'DAT ファイルを選ぶ',
   encodingLabel: '文字コード',
   encodingAutomatic: '自動判別',
@@ -81,5 +81,11 @@ export const JA: Messages = {
     '{name} の {line} 行目: {detail} で始まる引用符付きの値が閉じられていません。',
   errorOutOfPlace: '{name} の {line} 行目: ClrMamePro の DAT では「{detail}」はここに置けません。',
   errorUnclosedBlock:
-    '{name} の {line} 行目: この {detail} ブロックが閉じる前にファイルが終わっています。'
+    '{name} の {line} 行目: この {detail} ブロックが閉じる前にファイルが終わっています。',
+  errorOutsideSection:
+    '{name} の {line} 行目: 「{detail}」が RomCenter の DAT のどの [セクション] 見出しよりも前にあります。',
+  errorMalformedSetting:
+    '{name} の {line} 行目: 「{detail}」は RomCenter の DAT の キー=値 形式の設定ではありません。',
+  errorMalformedRomLine:
+    '{name} の {line} 行目: RomCenter の ROM 行は \u00AC で始まり、\u00AC で区切られた 10 個の項目を持ちます: 「{detail}」'
 };

@@ -43,6 +43,24 @@ describe('readDatText', () => {
     });
   });
 
+  it('reads a RomCenter DAT that starts after blank lines and names lines from the file start', async () => {
+    // Arrange
+    const chunks = [
+      '\r\n',
+      '[EMULATOR]\r\nrefname=NES\r\n[GAMES]\r\n',
+      '\u00ACa\u00AC\u00ACa\u00AC\u00ACa.nes\u00AC\u00AC16\u00AC\u00AC\u00AC\r\n'
+    ];
+
+    // Act
+    const result = await readDatText(chunksOf(chunks));
+
+    // Assert
+    expect(result).toMatchObject({
+      ok: true,
+      dat: { header: { name: 'NES' }, games: [{ name: 'a', roms: [{ name: 'a.nes', size: 16 }] }] }
+    });
+  });
+
   it('reads an empty file as XML and says it has no element', async () => {
     // Arrange
     const chunks = [' \n'];

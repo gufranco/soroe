@@ -11,7 +11,8 @@ export const EN: Messages = {
   statusEmpty: 'No DAT loaded yet.',
   privacyNote: 'Your files never leave this page.',
   footerVersion: 'Version {version}',
-  dropPrompt: 'Drop a Logiqx XML or ClrMamePro text DAT anywhere on this page, or choose one.',
+  dropPrompt:
+    'Drop a Logiqx XML, ClrMamePro text or RomCenter DAT anywhere on this page, or choose one.',
   chooseDat: 'Choose a DAT file',
   encodingLabel: 'Text encoding',
   encodingAutomatic: 'Detect automatically',
@@ -79,5 +80,11 @@ export const EN: Messages = {
   errorUnterminatedString:
     '{name}, line {line}: a quoted value starting with {detail} never closes.',
   errorOutOfPlace: '{name}, line {line}: "{detail}" is out of place in a ClrMamePro DAT.',
-  errorUnclosedBlock: '{name}, line {line}: the file ends before this {detail} block is closed.'
+  errorUnclosedBlock: '{name}, line {line}: the file ends before this {detail} block is closed.',
+  errorOutsideSection:
+    '{name}, line {line}: "{detail}" comes before any [section] header of a RomCenter DAT.',
+  errorMalformedSetting:
+    '{name}, line {line}: "{detail}" is not a key=value setting of a RomCenter DAT.',
+  errorMalformedRomLine:
+    '{name}, line {line}: a RomCenter ROM line starts with \u00AC and has ten fields separated by \u00AC: "{detail}"'
 };

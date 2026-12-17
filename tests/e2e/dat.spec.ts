@@ -9,6 +9,7 @@ import { cmproText } from '../fixtures/cmproText';
 import { fakeGames } from '../fixtures/fakeGames';
 import type { FixtureGame } from '../fixtures/logiqxXml';
 import { logiqxXml } from '../fixtures/logiqxXml';
+import { romCenterText } from '../fixtures/romCenterText';
 import { seedFromName } from '../fixtures/seedFromName';
 import { openPage } from './support';
 
@@ -290,6 +291,66 @@ test('detects the encoding of the next DAT after one was picked for the open DAT
   await expect(summary.getByRole('definition').last()).toHaveText('UTF-8');
   await expect(page.getByLabel('Text encoding')).toHaveValue('');
   await expect(page.getByText(GUESS_HINT)).toBeHidden();
+  expect(watched.problems).toEqual([]);
+});
+
+test('shows the summary and rows of a RomCenter DAT saved in Windows-1252', async ({ page }) => {
+  // Arrange
+  const watched = await openPage(page);
+  const games = fakeGames(12, 3).map((game) => ({ ...game, description: `${game.name} café` }));
+  const text = romCenterText({
+    name: 'Nintendo - Game Boy',
+    version: '20261217-000000',
+    clrmamepro: '',
+    games
+  });
+
+  // Act
+  await choose(page, {
+    name: 'gb.rc.dat',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(text, 'latin1')
+  });
+
+  // Assert
+  await expect(page.locator('#status')).toHaveText('gb.rc.dat loaded. Games: 12, ROMs: 36.');
+  const summary = page.getByRole('region', { name: 'DAT summary' });
+  await expect(summary.getByRole('definition')).toHaveText([
+    'Nintendo - Game Boy',
+    'Nintendo - Game Boy',
+    '20261217-000000',
+    'soroe fixture',
+    '12',
+    '36',
+    '0',
+    'Non-merged',
+    'Not set',
+    'Windows-1252'
+  ]);
+  await expect(page.getByText('Rows: 36 of 36')).toBeVisible();
+  await expect(bodyRows(page).first()).toContainText(games[0]?.name ?? 'missing game');
+  await expect(page.getByText(GUESS_HINT)).toBeVisible();
+  expect(watched.problems).toEqual([]);
+  expect(watched.foreignRequests).toEqual([]);
+});
+
+test('names the line of a broken RomCenter DAT', async ({ page }) => {
+  // Arrange
+  const watched = await openPage(page);
+  const broken = {
+    name: 'broken.rc.dat',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('[CREDITS]\r\nauthor=soroe fixture\r\nno equals sign here\r\n')
+  };
+
+  // Act
+  await choose(page, broken);
+
+  // Assert
+  await expect(page.locator('#status')).toHaveText(
+    'broken.rc.dat, line 3: "no equals sign here" is not a key=value setting of a RomCenter DAT.'
+  );
+  await expect(page.getByRole('region', { name: 'DAT summary' })).toBeHidden();
   expect(watched.problems).toEqual([]);
 });
 

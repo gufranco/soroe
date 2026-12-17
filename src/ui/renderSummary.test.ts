@@ -4,6 +4,8 @@ import { EncodingSource } from '../dat/encodingSource';
 import { ForceMerging } from '../dat/forceMerging';
 import { ForceNodump } from '../dat/forceNodump';
 import { ForcePacking } from '../dat/forcePacking';
+import { SampleMode } from '../dat/sampleMode';
+import { SetMode } from '../dat/setMode';
 import { TextEncoding } from '../dat/textEncoding';
 import type { DatFile, Decoding } from '../dat/types';
 import { EMPTY_HEADER } from '../dat/logiqx/emptyHeader';
@@ -97,6 +99,40 @@ describe('renderSummary', () => {
         ['summaryMerging', 'notSet'],
         ['summaryHeaderRule', 'notSet']
       ]
+    ]);
+  });
+
+  it('names the set mode of a DAT that has RomCenter settings and no clrmamepro element', () => {
+    // Arrange
+    const modes = [SetMode.Unmerged, SetMode.Split, SetMode.Merged];
+
+    // Act
+    const values = modes.map((romMode) => {
+      const list = document.createElement('dl');
+      const romcenter = {
+        plugin: 'arcade.dll',
+        romMode,
+        biosMode: SetMode.Split,
+        sampleMode: SampleMode.Merged,
+        lockRomMode: false,
+        lockBiosMode: false,
+        lockSampleMode: false
+      };
+      renderSummary({
+        list,
+        dat: { ...DAT, header: { ...DAT.header, clrmamepro: null, romcenter } },
+        decoding: DECODING,
+        counts: { games: 0, roms: 0, disks: 0 },
+        format: new Intl.NumberFormat('en')
+      });
+      return pairs(list).at(-3);
+    });
+
+    // Assert
+    expect(values).toEqual([
+      ['summaryMerging', 'mergingNone'],
+      ['summaryMerging', 'mergingSplit'],
+      ['summaryMerging', 'mergingFull']
     ]);
   });
 

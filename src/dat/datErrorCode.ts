@@ -13,5 +13,8 @@ export enum DatErrorCode {
   InvalidValue = 'invalid-value',
   UnterminatedString = 'unterminated-string',
   OutOfPlace = 'out-of-place',
-  UnclosedBlock = 'unclosed-block'
+  UnclosedBlock = 'unclosed-block',
+  OutsideSection = 'outside-section',
+  MalformedSetting = 'malformed-setting',
+  MalformedRomLine = 'malformed-rom-line'
 }
