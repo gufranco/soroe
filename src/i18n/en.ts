@@ -12,7 +12,7 @@ export const EN: Messages = {
   privacyNote: 'Your files never leave this page.',
   footerVersion: 'Version {version}',
   dropPrompt:
-    'Drop a Logiqx XML, ClrMamePro text, RomCenter or DOSCenter DAT anywhere on this page, or choose one.',
+    'Drop a Logiqx XML, ClrMamePro text, RomCenter, DOSCenter or OfflineList DAT anywhere on this page, or choose one.',
   chooseDat: 'Choose a DAT file',
   encodingLabel: 'Text encoding',
   encodingAutomatic: 'Detect automatically',
@@ -74,7 +74,7 @@ export const EN: Messages = {
   errorUnknownEntity: '{name}, line {line}: unknown character reference {detail}',
   errorUnclosedElement: '{name}, line {line}: the file ends before <{detail}> is closed.',
   errorUnsupportedRoot:
-    '{name}, line {line}: <{detail}> is not a DAT; a Logiqx DAT starts with <datafile> or <mame>.',
+    '{name}, line {line}: <{detail}> is not a DAT; a Logiqx DAT starts with <datafile> or <mame>, an OfflineList DAT with <dat>.',
   errorMissingAttribute: '{name}, line {line}: required attribute missing: {detail}',
   errorInvalidValue: '{name}, line {line}: invalid value: {detail}',
   errorUnterminatedString:

@@ -87,6 +87,21 @@ What the page does with a DAT the user hands it.
 - WHEN the user chooses it
 - THEN the status line names the file, the line number and the problem, and no summary is shown
 
+### Requirement: The page MUST read an OfflineList DAT and show its header, counts and rows
+
+#### Scenario: OfflineList DAT
+
+- GIVEN an XML DAT whose root is `<dat>`, with a `<configuration>` holding `datName`, `datVersion` and `system`, and `<game>` elements holding `title`, `romSize`, `publisher` and `<files>` with `<romCRC extension="...">` entries
+- WHEN the user chooses it
+- THEN the summary shows the DAT name, its version and the counts
+- AND each game is named by its title, and each ROM is named by the title followed by its extension, with the game's romSize and the romCRC as its CRC32
+
+#### Scenario: A game the page cannot read
+
+- GIVEN an OfflineList DAT with a game that has no title, a romSize that is not a number, or a romCRC that is not a CRC32
+- WHEN the user chooses it
+- THEN the status line names the file, the line number and the problem, and no summary is shown
+
 ### Requirement: The page MUST read a DAT in the text encoding it was saved in and name that encoding
 
 #### Scenario: UTF-16 with a byte order mark

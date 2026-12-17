@@ -1,9 +1,9 @@
 import { readCmpro } from './cmpro/readCmpro';
 import { readCmproTokens } from './cmpro/readCmproTokens';
 import { readDosCenter } from './doscenter/readDosCenter';
-import { readLogiqx } from './logiqx/readLogiqx';
 import { openText } from './openText';
 import { readRomCenter } from './romcenter/readRomCenter';
+import { readXmlDat } from './readXmlDat';
 import { textLines } from './textLines';
 import type { DatResult } from './types';
 import { checkWellFormed } from './xml/checkWellFormed';
@@ -19,7 +19,7 @@ export const readDatText = async (chunks: AsyncIterable<string>): Promise<DatRes
   const opened = await openText(chunks);
   const head = opened.head.trimStart();
   if (isMarkup(head)) {
-    return readLogiqx(checkWellFormed(readXmlEvents(opened.chunks)));
+    return readXmlDat(checkWellFormed(readXmlEvents(opened.chunks)));
   }
   if (head.startsWith(SECTION_START)) {
     return readRomCenter(textLines(opened.chunks));
