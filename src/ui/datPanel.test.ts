@@ -249,7 +249,7 @@ describe('datPanel', () => {
     expect([...doc.querySelectorAll('#summary dd')].at(-1)?.textContent).toBe('Shift_JIS');
   });
 
-  it('keeps the chosen encoding for the next file and reads nothing until a file arrives', async () => {
+  it('reads the first DAT in an encoding picked before it and reads nothing until it arrives', async () => {
     // Arrange
     const encodings: (TextEncoding | null)[] = [];
     const { doc } = harness((file, encoding) => {
@@ -267,6 +267,31 @@ describe('datPanel', () => {
     expect(before).toEqual([]);
     expect(encodings).toEqual([TextEncoding.ShiftJis]);
     expect(doc.querySelector<HTMLSelectElement>('#encoding')?.value).toBe('shift_jis');
+    expect(hintShown(doc)).toBe(false);
+  });
+
+  it('detects the encoding of a new DAT after one was picked for the open DAT', async () => {
+    // Arrange
+    const encodings: (TextEncoding | null)[] = [];
+    const { doc } = harness((file, encoding) => {
+      encodings.splice(encodings.length, 0, encoding);
+      return readDatFile(file, encoding);
+    });
+    drop(doc, [shiftJisDat(SONIC_SHIFT_JIS)]);
+    await expect.poll(() => hintShown(doc)).toBe(true);
+    choose(doc, TextEncoding.ShiftJis);
+    await expect.poll(() => text(doc, '#table-body [role="cell"]')).toBe('ソニック');
+    const accented =
+      '<datafile><game name="Pokémon"><rom name="a.bin" size="1" crc="00000001"/></game></datafile>';
+
+    // Act
+    drop(doc, [new File([accented], 'utf8.dat')]);
+
+    // Assert
+    await expect.poll(() => text(doc, '#table-body [role="cell"]')).toBe('Pokémon');
+    expect(encodings).toEqual([null, TextEncoding.ShiftJis, null]);
+    expect(doc.querySelector<HTMLSelectElement>('#encoding')?.value).toBe('');
+    expect([...doc.querySelectorAll('#summary dd')].at(-1)?.textContent).toBe('UTF-8');
     expect(hintShown(doc)).toBe(false);
   });
 

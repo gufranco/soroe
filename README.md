@@ -14,7 +14,7 @@ soroe is in early development. Today it reads one DAT at a time, in Logiqx XML o
 
 A DAT that cannot be read is named in the status line with the line where reading stopped.
 
-soroe finds the text encoding from a byte order mark or an XML declaration, and otherwise reads UTF-8. A file that is not UTF-8 is read as Windows-1252, and the page says so. If names look wrong, pick the right encoding, such as Shift_JIS for an older Japanese DAT, in the text encoding picker; the file is read again.
+soroe finds the text encoding from a byte order mark or an XML declaration, and otherwise reads UTF-8. A file that is not UTF-8 is read as Windows-1252, and the page says so. If names look wrong, pick the right encoding, such as Shift_JIS for an older Japanese DAT, in the text encoding picker; the file is read again. The next file you open is detected again from scratch.
 
 The page speaks English, Brazilian Portuguese or Japanese, following your browser's language. The language picker changes it, and the choice is saved in the address so a shared link opens in the same language.
 
