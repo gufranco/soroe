@@ -45,6 +45,27 @@ What the page does with a DAT the user hands it.
 - WHEN the user chooses it
 - THEN the DAT loads, the CRC32 reads as eight digits with the zero restored, the description shows the quotes, and the name keeps its parentheses
 
+### Requirement: The page MUST read a RomCenter DAT and show its header, counts and rows
+
+#### Scenario: RomCenter 2 DAT
+
+- GIVEN a RomCenter DAT with `[CREDITS]`, `[DAT]`, `[EMULATOR]` and `[GAMES]` sections, `split=0` and `merge=0`, saved in Windows-1252
+- WHEN the user chooses it
+- THEN the summary shows the emulator refname as the name, its version as the description, the credits version and author, the counts, the merging mode Non-merged and the text encoding
+- AND the table lists every ROM line, grouped into games by game name, with size and CRC32
+
+#### Scenario: Clones, merges and resources
+
+- GIVEN ROM lines whose parent name differs from the game name, with a romof and a merge name, and ROM lines in a `[RESOURCES]` section
+- WHEN the user chooses the DAT
+- THEN the clone names its parent, its ROM carries the merge name, and each resource is a BIOS set
+
+#### Scenario: A line the page cannot read
+
+- GIVEN a RomCenter DAT with a setting line that has no `=`, a line before any section, or a ROM line without ten fields separated by the not sign
+- WHEN the user chooses it
+- THEN the status line names the file, the line number and what is wrong, and no summary is shown
+
 ### Requirement: The page MUST read a DAT in the text encoding it was saved in and name that encoding
 
 #### Scenario: UTF-16 with a byte order mark

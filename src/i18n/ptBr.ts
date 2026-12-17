@@ -11,7 +11,7 @@ export const PT_BR: Messages = {
   privacyNote: 'Seus arquivos nunca saem desta página.',
   footerVersion: 'Versão {version}',
   dropPrompt:
-    'Solte um DAT Logiqx XML ou de texto do ClrMamePro em qualquer lugar desta página, ou escolha um.',
+    'Solte um DAT Logiqx XML, de texto do ClrMamePro ou RomCenter em qualquer lugar desta página, ou escolha um.',
   chooseDat: 'Escolher um arquivo DAT',
   encodingLabel: 'Codificação do texto',
   encodingAutomatic: 'Detectar automaticamente',
@@ -81,5 +81,12 @@ export const PT_BR: Messages = {
   errorUnterminatedString:
     '{name}, linha {line}: um valor entre aspas que começa com {detail} nunca é fechado.',
   errorOutOfPlace: '{name}, linha {line}: "{detail}" está fora de lugar em um DAT ClrMamePro.',
-  errorUnclosedBlock: '{name}, linha {line}: o arquivo termina antes de fechar este bloco {detail}.'
+  errorUnclosedBlock:
+    '{name}, linha {line}: o arquivo termina antes de fechar este bloco {detail}.',
+  errorOutsideSection:
+    '{name}, linha {line}: "{detail}" vem antes de qualquer cabeçalho de [seção] de um DAT RomCenter.',
+  errorMalformedSetting:
+    '{name}, linha {line}: "{detail}" não é uma configuração chave=valor de um DAT RomCenter.',
+  errorMalformedRomLine:
+    '{name}, linha {line}: uma linha de ROM do RomCenter começa com \u00AC e tem dez campos separados por \u00AC: "{detail}"'
 };

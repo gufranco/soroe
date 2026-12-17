@@ -1,4 +1,5 @@
 import { ForceMerging } from '../dat/forceMerging';
+import { SetMode } from '../dat/setMode';
 import type { DatCounts, DatFile, Decoding } from '../dat/types';
 import type { MessageKey } from '../i18n/types';
 import { ENCODING_NAMES } from './encodingNames';
@@ -21,10 +22,19 @@ const MERGING_KEYS: Readonly<Record<ForceMerging, MessageKey>> = {
 
 const text = (value: string): SummaryValue => (value === '' ? { key: 'notSet' } : { text: value });
 
-const merging = (dat: DatFile): SummaryValue =>
-  dat.header.clrmamepro === null
-    ? { key: 'notSet' }
-    : { key: MERGING_KEYS[dat.header.clrmamepro.forceMerging] };
+const SET_MODE_KEYS: Readonly<Record<SetMode, MessageKey>> = {
+  [SetMode.Unmerged]: 'mergingNone',
+  [SetMode.Split]: 'mergingSplit',
+  [SetMode.Merged]: 'mergingFull'
+};
+
+const merging = (dat: DatFile): SummaryValue => {
+  const { clrmamepro, romcenter } = dat.header;
+  if (clrmamepro !== null) {
+    return { key: MERGING_KEYS[clrmamepro.forceMerging] };
+  }
+  return romcenter === null ? { key: 'notSet' } : { key: SET_MODE_KEYS[romcenter.romMode] };
+};
 
 const entries = (input: SummaryInput): readonly (readonly [MessageKey, SummaryValue])[] => [
   ['summaryName', text(input.dat.header.name)],
