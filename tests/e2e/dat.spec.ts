@@ -59,7 +59,7 @@ test('shows the summary and rows of a chosen DAT', async ({ page }) => {
   await choose(page, datFile('gb.dat', games));
 
   // Assert
-  await expect(page.getByRole('status')).toHaveText('gb.dat: 40 games and 80 ROMs.');
+  await expect(page.getByRole('status')).toHaveText('gb.dat loaded. Games: 40, ROMs: 80.');
   const summary = page.getByRole('region', { name: 'DAT summary' });
   await expect(summary.getByRole('definition')).toHaveText([
     'Nintendo - Game Boy',
@@ -70,9 +70,10 @@ test('shows the summary and rows of a chosen DAT', async ({ page }) => {
     '80',
     '0',
     'Merged',
-    'No-Intro_GB.xml'
+    'No-Intro_GB.xml',
+    'UTF-8'
   ]);
-  await expect(page.getByText('80 of 80 rows')).toBeVisible();
+  await expect(page.getByText('Rows: 80 of 80')).toBeVisible();
   await expect(bodyRows(page).first()).toContainText(games[0]?.name ?? 'missing game');
   await expect(page.getByRole('table', { name: 'Games and ROMs' })).toHaveAttribute(
     'aria-rowcount',
@@ -87,14 +88,14 @@ test('narrows the rows to a search by checksum', async ({ page }) => {
   const watched = await openPage(page);
   const games = fakeGames(30, 1);
   await choose(page, datFile('gb.dat', games));
-  await expect(page.getByText('30 of 30 rows')).toBeVisible();
+  await expect(page.getByText('Rows: 30 of 30')).toBeVisible();
   const target = games[17];
 
   // Act
   await page.getByLabel('Search games, ROMs and checksums').fill(target?.roms[0]?.crc ?? 'none');
 
   // Assert
-  await expect(page.getByText('1 of 30 rows')).toBeVisible();
+  await expect(page.getByText('Rows: 1 of 30')).toBeVisible();
   await expect(bodyRows(page)).toHaveCount(1);
   await expect(bodyRows(page).first()).toContainText(target?.name ?? 'missing game');
   expect(watched.problems).toEqual([]);
@@ -137,7 +138,7 @@ test('shows the summary and rows of a ClrMamePro text DAT', async ({ page }) => 
   await choose(page, { name: 'gb.txt.dat', mimeType: 'text/plain', buffer: Buffer.from(text) });
 
   // Assert
-  await expect(page.getByRole('status')).toHaveText('gb.txt.dat: 12 games and 36 ROMs.');
+  await expect(page.getByRole('status')).toHaveText('gb.txt.dat loaded. Games: 12, ROMs: 36.');
   const summary = page.getByRole('region', { name: 'DAT summary' });
   await expect(summary.getByRole('definition')).toHaveText([
     'Nintendo - Game Boy',
@@ -148,13 +149,50 @@ test('shows the summary and rows of a ClrMamePro text DAT', async ({ page }) => 
     '36',
     '0',
     'Merged',
-    'No-Intro_GB.xml'
+    'No-Intro_GB.xml',
+    'UTF-8'
   ]);
-  await expect(page.getByText('36 of 36 rows')).toBeVisible();
+  await expect(page.getByText('Rows: 36 of 36')).toBeVisible();
   await expect(bodyRows(page).first()).toContainText(games[0]?.name ?? 'missing game');
   expect(watched.problems).toEqual([]);
   expect(watched.foreignRequests).toEqual([]);
 });
+
+const accentedDat = (encoding: 'utf16le' | 'latin1'): { name: string; text: string } => {
+  const games = fakeGames(1, 1).map((game) => ({ ...game, name: `${game.name} café` }));
+  const text = logiqxXml({
+    name: 'Nintendo - Game Boy',
+    version: '20261217-000000',
+    clrmamepro: '',
+    games
+  });
+  return {
+    name: games[0]?.name ?? 'missing game',
+    text: encoding === 'utf16le' ? `\uFEFF${text}` : text
+  };
+};
+
+for (const [encoding, label] of [
+  ['utf16le', 'UTF-16 LE'],
+  ['latin1', 'Windows-1252']
+] as const) {
+  test(`reads a DAT saved as ${label}`, async ({ page }) => {
+    // Arrange
+    const watched = await openPage(page);
+    const dat = accentedDat(encoding);
+    const file = { name: 'gb.dat', mimeType: 'text/xml', buffer: Buffer.from(dat.text, encoding) };
+
+    // Act
+    await choose(page, file);
+
+    // Assert
+    await expect(page.getByRole('status')).toHaveText('gb.dat loaded. Games: 1, ROMs: 1.');
+    const summary = page.getByRole('region', { name: 'DAT summary' });
+    await expect(summary.getByRole('definition').last()).toHaveText(label);
+    await expect(bodyRows(page).first()).toContainText(dat.name);
+    expect(watched.problems).toEqual([]);
+  });
+}
 
 test('names the line of a broken ClrMamePro text DAT', async ({ page }) => {
   // Arrange
@@ -190,7 +228,7 @@ test('reads a DAT dropped on the page', async ({ page }) => {
   await page.locator('main').dispatchEvent('drop', { dataTransfer: transfer });
 
   // Assert
-  await expect(page.getByRole('status')).toHaveText('dropped.dat: 3 games and 3 ROMs.');
+  await expect(page.getByRole('status')).toHaveText('dropped.dat loaded. Games: 3, ROMs: 3.');
   expect(watched.problems).toEqual([]);
 });
 
@@ -202,9 +240,12 @@ test('keeps a 100,000-game DAT to a bounded number of drawn rows while scrolling
   const watched = await openPage(page);
   const games = fakeGames(LARGE_DAT_GAMES, 1);
   await choose(page, await writeDat('large.dat', games));
-  await expect(page.getByRole('status')).toHaveText('large.dat: 100,000 games and 100,000 ROMs.', {
-    timeout: LARGE_DAT_TIMEOUT_MS
-  });
+  await expect(page.getByRole('status')).toHaveText(
+    'large.dat loaded. Games: 100,000, ROMs: 100,000.',
+    {
+      timeout: LARGE_DAT_TIMEOUT_MS
+    }
+  );
 
   // Act
   await page.locator('#table-region').evaluate((region) => {
@@ -221,14 +262,14 @@ test('reformats the loaded DAT when the language changes', async ({ page }) => {
   // Arrange
   const watched = await openPage(page);
   await choose(page, datFile('gb.dat', fakeGames(1200, 1)));
-  await expect(page.getByRole('status')).toHaveText('gb.dat: 1,200 games and 1,200 ROMs.');
+  await expect(page.getByRole('status')).toHaveText('gb.dat loaded. Games: 1,200, ROMs: 1,200.');
 
   // Act
   await page.getByLabel('Language').selectOption('pt-BR');
 
   // Assert
-  await expect(page.getByRole('status')).toHaveText('gb.dat: 1.200 jogos e 1.200 ROMs.');
-  await expect(page.getByText('1.200 de 1.200 linhas')).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('gb.dat carregado. Jogos: 1.200, ROMs: 1.200.');
+  await expect(page.getByText('Linhas: 1.200 de 1.200')).toBeVisible();
   expect(watched.problems).toEqual([]);
 });
 
@@ -236,7 +277,7 @@ test('has no accessibility violations with a DAT loaded', async ({ page }) => {
   // Arrange
   const watched = await openPage(page);
   await choose(page, datFile('gb.dat', fakeGames(20, 2)));
-  await expect(page.getByText('40 of 40 rows')).toBeVisible();
+  await expect(page.getByText('Rows: 40 of 40')).toBeVisible();
 
   // Act
   const results = await new AxeBuilder({ page }).analyze();
@@ -250,7 +291,7 @@ test('keeps the page within the viewport width with a DAT loaded', async ({ page
   // Arrange
   const watched = await openPage(page);
   await choose(page, datFile('gb.dat', fakeGames(20, 1)));
-  await expect(page.getByText('20 of 20 rows')).toBeVisible();
+  await expect(page.getByText('Rows: 20 of 20')).toBeVisible();
 
   // Act
   const overflow = await page.evaluate(

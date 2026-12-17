@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ForceMerging } from '../dat/forceMerging';
 import { ForceNodump } from '../dat/forceNodump';
 import { ForcePacking } from '../dat/forcePacking';
+import { TextEncoding } from '../dat/textEncoding';
 import type { DatFile } from '../dat/types';
 import { EMPTY_HEADER } from '../dat/logiqx/emptyHeader';
 import { renderSummary } from './renderSummary';
@@ -13,6 +14,7 @@ const pairs = (list: HTMLElement): readonly (readonly string[])[] =>
   );
 
 const DAT: DatFile = {
+  encoding: TextEncoding.Windows1252,
   build: '',
   debug: false,
   header: {
@@ -52,7 +54,8 @@ describe('renderSummary', () => {
       ['summaryRoms', '2'],
       ['summaryDisks', '0'],
       ['summaryMerging', 'mergingFull'],
-      ['summaryHeaderRule', 'No-Intro_NES.xml']
+      ['summaryHeaderRule', 'No-Intro_NES.xml'],
+      ['summaryEncoding', 'Windows-1252']
     ]);
   });
 
@@ -73,7 +76,7 @@ describe('renderSummary', () => {
         counts: { games: 0, roms: 0, disks: 0 },
         format: new Intl.NumberFormat('en')
       });
-      return pairs(list).slice(-2);
+      return pairs(list).slice(-3, -1);
     });
 
     // Assert
@@ -91,5 +94,26 @@ describe('renderSummary', () => {
         ['summaryHeaderRule', 'notSet']
       ]
     ]);
+  });
+
+  it.each([
+    [TextEncoding.Utf8, 'UTF-8'],
+    [TextEncoding.Utf16Le, 'UTF-16 LE'],
+    [TextEncoding.Utf16Be, 'UTF-16 BE'],
+    [TextEncoding.Windows1252, 'Windows-1252']
+  ])('names the %s text encoding', (encoding, name) => {
+    // Arrange
+    const list = document.createElement('dl');
+
+    // Act
+    renderSummary({
+      list,
+      dat: { ...DAT, encoding },
+      counts: { games: 0, roms: 0, disks: 0 },
+      format: new Intl.NumberFormat('en')
+    });
+
+    // Assert
+    expect(pairs(list).at(-1)).toEqual(['summaryEncoding', name]);
   });
 });

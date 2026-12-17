@@ -6,10 +6,10 @@ Open it at https://gufranco.github.io/soroe/.
 
 ## Use it
 
-soroe is in early development. Today it reads one DAT at a time, in Logiqx XML or ClrMamePro text, the formats No-Intro, Redump, TOSEC and MAME publish.
+soroe is in early development. Today it reads one DAT at a time, in Logiqx XML or ClrMamePro text, the formats No-Intro, Redump, TOSEC and MAME publish, saved as UTF-8, UTF-16 or Windows-1252.
 
 1. Choose a DAT with the button, or drop it anywhere on the page.
-2. Read the summary: name, version, author, game, ROM and disk counts, merging mode and header rule.
+2. Read the summary: name, version, author, game, ROM and disk counts, merging mode, header rule and text encoding.
 3. Search the table by game name, ROM name, CRC32, MD5 or SHA-1.
 
 A DAT that cannot be read is named in the status line with the line where reading stopped.

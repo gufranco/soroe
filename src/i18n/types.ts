@@ -23,6 +23,7 @@ export interface Messages {
   readonly summaryDisks: string;
   readonly summaryMerging: string;
   readonly summaryHeaderRule: string;
+  readonly summaryEncoding: string;
   readonly notSet: string;
   readonly mergingNone: string;
   readonly mergingSplit: string;

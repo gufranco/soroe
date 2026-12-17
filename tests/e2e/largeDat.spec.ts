@@ -51,7 +51,7 @@ withFolder(
       timeout: ANSWER_TIMEOUT_MS
     });
     await expect(page.getByRole('status')).toHaveText(
-      `mame.dat: ${portuguese.format(dat.machines)} jogos e ${portuguese.format(dat.roms)} ROMs.`,
+      `mame.dat carregado. Jogos: ${portuguese.format(dat.machines)}, ROMs: ${portuguese.format(dat.roms)}.`,
       { timeout: READ_TIMEOUT_MS }
     );
     await page.locator('#table-region').evaluate((region) => {

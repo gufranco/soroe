@@ -85,11 +85,11 @@ describe('datPanel', () => {
     const event = drop(doc, [new File([XML], 'test.dat')]);
 
     // Assert
-    await expect.poll(() => text(doc, '#status')).toBe('test.dat: 2 games and 2 ROMs.');
+    await expect.poll(() => text(doc, '#status')).toBe('test.dat loaded. Games: 2, ROMs: 2.');
     expect(event.defaultPrevented).toBe(true);
     expect(doc.querySelector('#dat-view')?.hasAttribute('hidden')).toBe(false);
     expect(text(doc, '#summary dd')).toBe('Test set');
-    expect(text(doc, '#row-count')).toBe('2 of 2 rows');
+    expect(text(doc, '#row-count')).toBe('Rows: 2 of 2');
     expect(
       [...doc.querySelectorAll('#table-body [role="row"]')].map((row) => row.textContent)
     ).toEqual(['Alphaalpha.bin1,23400000001', 'Betabeta.bin500000002']);
@@ -99,13 +99,13 @@ describe('datPanel', () => {
     // Arrange
     const { doc } = harness();
     drop(doc, [new File([XML], 'test.dat')]);
-    await expect.poll(() => text(doc, '#row-count')).toBe('2 of 2 rows');
+    await expect.poll(() => text(doc, '#row-count')).toBe('Rows: 2 of 2');
 
     // Act
     search(doc, '00000002');
 
     // Assert
-    expect(text(doc, '#row-count')).toBe('1 of 2 rows');
+    expect(text(doc, '#row-count')).toBe('Rows: 1 of 2');
     expect(text(doc, '#table-body [role="cell"]')).toBe('Beta');
   });
 
@@ -114,13 +114,13 @@ describe('datPanel', () => {
     const { doc, panel } = harness();
     search(doc, 'alpha');
     drop(doc, [new File([XML], 'test.dat')]);
-    await expect.poll(() => text(doc, '#row-count')).toBe('1 of 2 rows');
+    await expect.poll(() => text(doc, '#row-count')).toBe('Rows: 1 of 2');
 
     // Act
     panel.setLocale(Locale.PtBr);
 
     // Assert
-    expect(text(doc, '#row-count')).toBe('1 de 2 linhas');
+    expect(text(doc, '#row-count')).toBe('Linhas: 1 de 2');
     expect(text(doc, '#table-body [role="cell"]:nth-child(3)')).toBe('1.234');
   });
 
@@ -128,7 +128,7 @@ describe('datPanel', () => {
     // Arrange
     const { doc } = harness();
     drop(doc, [new File([XML], 'test.dat')]);
-    await expect.poll(() => text(doc, '#row-count')).toBe('2 of 2 rows');
+    await expect.poll(() => text(doc, '#row-count')).toBe('Rows: 2 of 2');
 
     // Act
     drop(doc, [new File(['<datafile>\n<game/>\n</datafile>'], 'bad.dat')]);
@@ -178,12 +178,12 @@ describe('datPanel', () => {
 
     // Act
     second.resolve(await readDatFile(new File([XML], 'new.dat')));
-    await expect.poll(() => text(doc, '#status')).toBe('new.dat: 2 games and 2 ROMs.');
+    await expect.poll(() => text(doc, '#status')).toBe('new.dat loaded. Games: 2, ROMs: 2.');
     first.resolve(await readDatFile(new File(['<datafile/>'], 'old.dat')));
     await first.promise;
 
     // Assert
-    expect(text(doc, '#status')).toBe('new.dat: 2 games and 2 ROMs.');
+    expect(text(doc, '#status')).toBe('new.dat loaded. Games: 2, ROMs: 2.');
   });
 
   it('logs a reader that stops and says so unless a newer read is under way', async () => {

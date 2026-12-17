@@ -10,7 +10,7 @@ What the page does with a DAT the user hands it.
 
 - GIVEN a Logiqx DAT whose header sets `forcemerging="full"` and `header="nes.xml"`
 - WHEN the user chooses it or drops it anywhere on the page
-- THEN the summary shows the name, description, version, author, game, ROM and disk counts, the merging mode Merged and the header rule nes.xml
+- THEN the summary shows the name, description, version, author, game, ROM and disk counts, the merging mode Merged, the header rule nes.xml and the text encoding
 - AND the table lists one row per ROM and disk, with size, CRC32, MD5 and SHA-1
 
 #### Scenario: MAME listxml root
@@ -44,6 +44,26 @@ What the page does with a DAT the user hands it.
 - GIVEN a text DAT with a ROM that has no size or name, a CRC32 missing its leading zero, a description holding `\"` escaped quotes, and an unquoted name such as `Puzzle(v2.1)`
 - WHEN the user chooses it
 - THEN the DAT loads, the CRC32 reads as eight digits with the zero restored, the description shows the quotes, and the name keeps its parentheses
+
+### Requirement: The page MUST read a DAT in UTF-8, UTF-16 or Windows-1252 and name the encoding it used
+
+#### Scenario: UTF-16 with a byte order mark
+
+- GIVEN a DAT saved as UTF-16 little or big endian, with or without a byte order mark, holding a game named with accented or Japanese letters
+- WHEN the user chooses it
+- THEN the game name shows those letters and the summary names the encoding UTF-16 LE or UTF-16 BE
+
+#### Scenario: Bytes that are not UTF-8
+
+- GIVEN a DAT whose bytes are not valid UTF-8, such as `é` saved as the single byte E9
+- WHEN the user chooses it
+- THEN the page reads it again as Windows-1252, shows `é`, and the summary names the encoding Windows-1252
+
+#### Scenario: Counts of one
+
+- GIVEN a DAT with one game holding one ROM
+- WHEN it loads
+- THEN the status reads `gb.dat loaded. Games: 1, ROMs: 1.`, a form that stays grammatical for any count
 
 ### Requirement: The page MUST name the file and the line where reading stopped and load nothing from a broken DAT
 
@@ -95,4 +115,4 @@ What the page does with a DAT the user hands it.
 
 - GIVEN a loaded DAT
 - WHEN the user types a CRC32 in upper case
-- THEN only the rows holding that CRC32 remain, and the count reads `1 of N rows`
+- THEN only the rows holding that CRC32 remain, and the count reads `Rows: 1 of N`
