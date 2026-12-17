@@ -9,6 +9,7 @@ import { cmproText } from '../fixtures/cmproText';
 import { fakeGames } from '../fixtures/fakeGames';
 import type { FixtureGame } from '../fixtures/logiqxXml';
 import { logiqxXml } from '../fixtures/logiqxXml';
+import { dosCenterText } from '../fixtures/dosCenterText';
 import { romCenterText } from '../fixtures/romCenterText';
 import { seedFromName } from '../fixtures/seedFromName';
 import { openPage } from './support';
@@ -349,6 +350,63 @@ test('names the line of a broken RomCenter DAT', async ({ page }) => {
   // Assert
   await expect(page.locator('#status')).toHaveText(
     'broken.rc.dat, line 3: "no equals sign here" is not a key=value setting of a RomCenter DAT.'
+  );
+  await expect(page.getByRole('region', { name: 'DAT summary' })).toBeHidden();
+  expect(watched.problems).toEqual([]);
+});
+
+test('shows the summary and rows of a DOSCenter DAT', async ({ page }) => {
+  // Arrange
+  const watched = await openPage(page);
+  const games = fakeGames(9, 2);
+  const text = dosCenterText({
+    name: 'TOSEC - IBM PC Compatibles - Games',
+    version: '2026-12-17',
+    clrmamepro: '',
+    games
+  });
+
+  // Act
+  await choose(page, { name: 'pc.dc.dat', mimeType: 'text/plain', buffer: Buffer.from(text) });
+
+  // Assert
+  await expect(page.locator('#status')).toHaveText('pc.dc.dat loaded. Games: 9, ROMs: 18.');
+  const summary = page.getByRole('region', { name: 'DAT summary' });
+  await expect(summary.getByRole('definition')).toHaveText([
+    'TOSEC - IBM PC Compatibles - Games',
+    'TOSEC - IBM PC Compatibles - Games',
+    '2026-12-17',
+    'soroe fixture',
+    '9',
+    '18',
+    '0',
+    'Not set',
+    'Not set',
+    'UTF-8'
+  ]);
+  await expect(page.getByText('Rows: 18 of 18')).toBeVisible();
+  await expect(bodyRows(page).first()).toContainText(games[0]?.roms[0]?.name ?? 'missing ROM');
+  expect(watched.problems).toEqual([]);
+  expect(watched.foreignRequests).toEqual([]);
+});
+
+test('names the line of a broken DOSCenter DAT', async ({ page }) => {
+  // Arrange
+  const watched = await openPage(page);
+  const broken = {
+    name: 'broken.dc.dat',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(
+      'DOSCenter (\r\n)\r\ngame (\r\nname a.zip\r\nfile ( name A.EXE size 1\r\n)\r\n'
+    )
+  };
+
+  // Act
+  await choose(page, broken);
+
+  // Assert
+  await expect(page.locator('#status')).toHaveText(
+    'broken.dc.dat, line 5: "file ( name A.EXE size 1" is not a line of a DOSCenter DAT.'
   );
   await expect(page.getByRole('region', { name: 'DAT summary' })).toBeHidden();
   expect(watched.problems).toEqual([]);

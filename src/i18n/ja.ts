@@ -11,7 +11,7 @@ export const JA: Messages = {
   privacyNote: 'ファイルがこのページの外に出ることはありません。',
   footerVersion: 'バージョン {version}',
   dropPrompt:
-    'Logiqx XML、ClrMamePro テキスト形式、RomCenter 形式のいずれかの DAT をこのページのどこかにドロップするか、ファイルを選んでください。',
+    'Logiqx XML、ClrMamePro テキスト形式、RomCenter 形式、DOSCenter 形式のいずれかの DAT をこのページのどこかにドロップするか、ファイルを選んでください。',
   chooseDat: 'DAT ファイルを選ぶ',
   encodingLabel: '文字コード',
   encodingAutomatic: '自動判別',
@@ -87,5 +87,7 @@ export const JA: Messages = {
   errorMalformedSetting:
     '{name} の {line} 行目: 「{detail}」は RomCenter の DAT の キー=値 形式の設定ではありません。',
   errorMalformedRomLine:
-    '{name} の {line} 行目: RomCenter の ROM 行は \u00AC で始まり、\u00AC で区切られた 10 個の項目を持ちます: 「{detail}」'
+    '{name} の {line} 行目: RomCenter の ROM 行は \u00AC で始まり、\u00AC で区切られた 10 個の項目を持ちます: 「{detail}」',
+  errorMalformedDosCenterLine:
+    '{name} の {line} 行目: 「{detail}」は DOSCenter の DAT の行として読めません。'
 };

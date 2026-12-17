@@ -12,7 +12,7 @@ export const EN: Messages = {
   privacyNote: 'Your files never leave this page.',
   footerVersion: 'Version {version}',
   dropPrompt:
-    'Drop a Logiqx XML, ClrMamePro text or RomCenter DAT anywhere on this page, or choose one.',
+    'Drop a Logiqx XML, ClrMamePro text, RomCenter or DOSCenter DAT anywhere on this page, or choose one.',
   chooseDat: 'Choose a DAT file',
   encodingLabel: 'Text encoding',
   encodingAutomatic: 'Detect automatically',
@@ -86,5 +86,6 @@ export const EN: Messages = {
   errorMalformedSetting:
     '{name}, line {line}: "{detail}" is not a key=value setting of a RomCenter DAT.',
   errorMalformedRomLine:
-    '{name}, line {line}: a RomCenter ROM line starts with \u00AC and has ten fields separated by \u00AC: "{detail}"'
+    '{name}, line {line}: a RomCenter ROM line starts with \u00AC and has ten fields separated by \u00AC: "{detail}"',
+  errorMalformedDosCenterLine: '{name}, line {line}: "{detail}" is not a line of a DOSCenter DAT.'
 };

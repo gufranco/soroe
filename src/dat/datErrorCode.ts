@@ -16,5 +16,6 @@ export enum DatErrorCode {
   UnclosedBlock = 'unclosed-block',
   OutsideSection = 'outside-section',
   MalformedSetting = 'malformed-setting',
-  MalformedRomLine = 'malformed-rom-line'
+  MalformedRomLine = 'malformed-rom-line',
+  MalformedDosCenterLine = 'malformed-doscenter-line'
 }

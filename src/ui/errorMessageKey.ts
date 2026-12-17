@@ -19,5 +19,6 @@ export const ERROR_MESSAGE_KEY: Readonly<Record<DatErrorCode, MessageKey>> = {
   [DatErrorCode.UnclosedBlock]: 'errorUnclosedBlock',
   [DatErrorCode.OutsideSection]: 'errorOutsideSection',
   [DatErrorCode.MalformedSetting]: 'errorMalformedSetting',
-  [DatErrorCode.MalformedRomLine]: 'errorMalformedRomLine'
+  [DatErrorCode.MalformedRomLine]: 'errorMalformedRomLine',
+  [DatErrorCode.MalformedDosCenterLine]: 'errorMalformedDosCenterLine'
 };
