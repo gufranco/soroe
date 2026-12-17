@@ -27,6 +27,7 @@ export const JA: Messages = {
   summaryDisks: 'ディスク',
   summaryMerging: 'マージ方式',
   summaryHeaderRule: 'ヘッダールール',
+  summaryEncoding: '文字コード',
   notSet: '未設定',
   mergingNone: '非マージ',
   mergingSplit: 'スプリット',

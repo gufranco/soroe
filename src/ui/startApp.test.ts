@@ -167,6 +167,6 @@ describe('startApp', () => {
     // Assert
     await expect
       .poll(() => deps.doc.querySelector('#status')?.textContent)
-      .toBe('a.dat: 1 jogos e 0 ROMs.');
+      .toBe('a.dat carregado. Jogos: 1, ROMs: 0.');
   });
 });

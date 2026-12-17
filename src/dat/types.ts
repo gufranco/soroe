@@ -5,6 +5,7 @@ import type { ForcePacking } from './forcePacking';
 import type { RomStatus } from './romStatus';
 import type { SampleMode } from './sampleMode';
 import type { SetMode } from './setMode';
+import type { TextEncoding } from './textEncoding';
 
 export interface DatError {
   readonly code: DatErrorCode;
@@ -100,6 +101,7 @@ export interface DatGame {
 }
 
 export interface DatFile {
+  readonly encoding: TextEncoding;
   readonly build: string;
   readonly debug: boolean;
   readonly header: DatHeader;

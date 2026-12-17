@@ -1,11 +1,18 @@
 import { EMPTY_HEADER } from './logiqx/emptyHeader';
 import { LogiqxItemKind } from './logiqx/logiqxItemKind';
 import type { LogiqxItem } from './logiqx/types';
+import { TextEncoding } from './textEncoding';
 import type { DatFile, DatResult } from './types';
 
 type FailureItem = Extract<LogiqxItem, { readonly kind: LogiqxItemKind.Failure }>;
 
-const EMPTY_DAT: DatFile = { build: '', debug: false, header: EMPTY_HEADER, games: [] };
+const EMPTY_DAT: DatFile = {
+  encoding: TextEncoding.Utf8,
+  build: '',
+  debug: false,
+  header: EMPTY_HEADER,
+  games: []
+};
 
 const isFailure = (item: LogiqxItem): item is FailureItem => item.kind === LogiqxItemKind.Failure;
 
