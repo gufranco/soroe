@@ -11,7 +11,7 @@ export const EN: Messages = {
   statusEmpty: 'No DAT loaded yet.',
   privacyNote: 'Your files never leave this page.',
   footerVersion: 'Version {version}',
-  dropPrompt: 'Drop a Logiqx XML DAT anywhere on this page, or choose one.',
+  dropPrompt: 'Drop a Logiqx XML or ClrMamePro text DAT anywhere on this page, or choose one.',
   chooseDat: 'Choose a DAT file',
   statusReading: 'Reading {name}.',
   statusLoaded: '{name}: {games} games and {roms} ROMs.',
@@ -43,7 +43,7 @@ export const EN: Messages = {
   errorReadFailed: '{name} could not be read: {detail}',
   errorNoRoot: '{name}, line {line}: the file has no XML element, so it is not a Logiqx DAT.',
   errorTextOutsideRoot:
-    '{name}, line {line}: text outside the XML document, starting with "{detail}". ClrMamePro text DATs are not supported yet.',
+    '{name}, line {line}: text outside the XML document, starting with "{detail}".',
   errorSecondRoot:
     '{name}, line {line}: a second top-level element, <{detail}>, follows the first one.',
   errorUnfinishedMarkup: '{name}, line {line}: the file ends inside unfinished markup, "{detail}".',
@@ -54,5 +54,9 @@ export const EN: Messages = {
   errorUnsupportedRoot:
     '{name}, line {line}: <{detail}> is not a DAT; a Logiqx DAT starts with <datafile> or <mame>.',
   errorMissingAttribute: '{name}, line {line}: required attribute missing: {detail}',
-  errorInvalidValue: '{name}, line {line}: invalid value: {detail}'
+  errorInvalidValue: '{name}, line {line}: invalid value: {detail}',
+  errorUnterminatedString:
+    '{name}, line {line}: a quoted value starting with {detail} never closes.',
+  errorOutOfPlace: '{name}, line {line}: "{detail}" is out of place in a ClrMamePro DAT.',
+  errorUnclosedBlock: '{name}, line {line}: the file ends before this {detail} block is closed.'
 };

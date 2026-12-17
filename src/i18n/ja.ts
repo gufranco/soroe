@@ -10,7 +10,8 @@ export const JA: Messages = {
   statusEmpty: 'DAT はまだ読み込まれていません。',
   privacyNote: 'ファイルがこのページの外に出ることはありません。',
   footerVersion: 'バージョン {version}',
-  dropPrompt: 'Logiqx XML の DAT をこのページのどこかにドロップするか、ファイルを選んでください。',
+  dropPrompt:
+    'Logiqx XML か ClrMamePro テキスト形式の DAT をこのページのどこかにドロップするか、ファイルを選んでください。',
   chooseDat: 'DAT ファイルを選ぶ',
   statusReading: '{name} を読み込み中です。',
   statusLoaded: '{name}: ゲーム {games} 件、ROM {roms} 件。',
@@ -42,7 +43,7 @@ export const JA: Messages = {
   errorReadFailed: '{name} を読み込めませんでした: {detail}',
   errorNoRoot: '{name} の {line} 行目: XML 要素がないため、Logiqx の DAT ではありません。',
   errorTextOutsideRoot:
-    '{name} の {line} 行目: XML 文書の外に「{detail}」で始まるテキストがあります。ClrMamePro のテキスト形式 DAT にはまだ対応していません。',
+    '{name} の {line} 行目: XML 文書の外に「{detail}」で始まるテキストがあります。',
   errorSecondRoot: '{name} の {line} 行目: 最上位の要素 <{detail}> が 2 つ目として現れました。',
   errorUnfinishedMarkup:
     '{name} の {line} 行目: 閉じられていないマークアップ「{detail}」の途中でファイルが終わっています。',
@@ -54,5 +55,10 @@ export const JA: Messages = {
   errorUnsupportedRoot:
     '{name} の {line} 行目: <{detail}> は DAT ではありません。Logiqx の DAT は <datafile> か <mame> で始まります。',
   errorMissingAttribute: '{name} の {line} 行目: 必須の属性がありません: {detail}',
-  errorInvalidValue: '{name} の {line} 行目: 値が正しくありません: {detail}'
+  errorInvalidValue: '{name} の {line} 行目: 値が正しくありません: {detail}',
+  errorUnterminatedString:
+    '{name} の {line} 行目: {detail} で始まる引用符付きの値が閉じられていません。',
+  errorOutOfPlace: '{name} の {line} 行目: ClrMamePro の DAT では「{detail}」はここに置けません。',
+  errorUnclosedBlock:
+    '{name} の {line} 行目: この {detail} ブロックが閉じる前にファイルが終わっています。'
 };

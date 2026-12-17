@@ -25,6 +25,20 @@ What the page does with a DAT the user hands it.
 - WHEN the user drops both at once
 - THEN the page asks for one DAT at a time and reads neither
 
+### Requirement: The page MUST read a ClrMamePro text DAT the same way it reads a Logiqx DAT
+
+#### Scenario: Same DAT in both formats
+
+- GIVEN the same DAT written once as Logiqx XML and once as ClrMamePro text
+- WHEN the user chooses the text one
+- THEN the summary and the table show what they show for the XML one
+
+#### Scenario: ClrMamePro ROM flags and resources
+
+- GIVEN a text DAT with a `rom ( ... flags baddump )`, a ROM marked with a bare `nodump`, and a `resource` block
+- WHEN the user chooses it
+- THEN the first ROM is a bad dump, the second has no dump, and the resource is a BIOS set
+
 ### Requirement: The page MUST name the file and the line where reading stopped and load nothing from a broken DAT
 
 #### Scenario: Invalid attribute value
@@ -33,11 +47,11 @@ What the page does with a DAT the user hands it.
 - WHEN the user chooses it
 - THEN the status reads `broken.dat, line 3: invalid value: rom size="big"` and no summary or table is shown
 
-#### Scenario: Text DAT
+#### Scenario: Unclosed ClrMamePro block
 
-- GIVEN a ClrMamePro text DAT
+- GIVEN a ClrMamePro text DAT that ends inside the `game (` block opened on line 5
 - WHEN the user chooses it
-- THEN the status names the file, line 1, and says text DATs are not supported yet
+- THEN the status reads `broken.dat, line 5: the file ends before this game block is closed.`
 
 ### Requirement: The page MUST read a DAT in bounded slices whatever its size or the browser
 
