@@ -172,9 +172,12 @@ const accentedDat = (encoding: 'utf16le' | 'latin1'): { name: string; text: stri
   };
 };
 
-for (const [encoding, label] of [
-  ['utf16le', 'UTF-16 LE'],
-  ['latin1', 'Windows-1252']
+const GUESS_HINT =
+  'This file is not valid UTF-8 and does not name its text encoding, so it was read as Windows-1252. If names look wrong or the file did not load, choose its text encoding.';
+
+for (const [encoding, label, hinted] of [
+  ['utf16le', 'UTF-16 LE', false],
+  ['latin1', 'Windows-1252', true]
 ] as const) {
   test(`reads a DAT saved as ${label}`, async ({ page }) => {
     // Arrange
@@ -186,13 +189,83 @@ for (const [encoding, label] of [
     await choose(page, file);
 
     // Assert
-    await expect(page.getByRole('status')).toHaveText('gb.dat loaded. Games: 1, ROMs: 1.');
+    await expect(page.locator('#status')).toHaveText('gb.dat loaded. Games: 1, ROMs: 1.');
     const summary = page.getByRole('region', { name: 'DAT summary' });
     await expect(summary.getByRole('definition').last()).toHaveText(label);
     await expect(bodyRows(page).first()).toContainText(dat.name);
+    await expect(page.getByText(GUESS_HINT)).toBeVisible({ visible: hinted });
     expect(watched.problems).toEqual([]);
   });
 }
+
+const SONIC = 'SONIC_IN_SHIFT_JIS';
+const SONIC_SHIFT_JIS = [0x83, 0x5c, 0x83, 0x6a, 0x83, 0x62, 0x83, 0x4e];
+
+interface ShiftJisDat {
+  readonly name: string;
+  readonly file: { name: string; mimeType: string; buffer: Buffer };
+}
+
+const shiftJisDat = (render: (games: readonly FixtureGame[]) => string): ShiftJisDat => {
+  const games = fakeGames(1, 1).map((game) => ({ ...game, name: `${game.name} ${SONIC}` }));
+  const parts = render(games)
+    .split(SONIC)
+    .map((part) => Buffer.from(part, 'latin1'));
+  const buffer = Buffer.concat(
+    parts.flatMap((part, index) => (index === 0 ? [part] : [Buffer.from(SONIC_SHIFT_JIS), part]))
+  );
+  const name = games[0]?.name.replace(SONIC, 'ソニック') ?? 'missing game';
+  return { name, file: { name: 'sonic.dat', mimeType: 'text/plain', buffer } };
+};
+
+const pickEncoding = async (page: Page, encoding: string): Promise<void> => {
+  await page.getByLabel('Text encoding').selectOption({ label: encoding });
+};
+
+test('reads a Shift_JIS DAT that declares its encoding', async ({ page }) => {
+  // Arrange
+  const watched = await openPage(page);
+  const dat = shiftJisDat((games) =>
+    logiqxXml({ name: 'Sega - Mega Drive', version: '1', clrmamepro: '', games }).replace(
+      '<?xml version="1.0"?>',
+      '<?xml version="1.0" encoding="Shift_JIS"?>'
+    )
+  );
+
+  // Act
+  await choose(page, dat.file);
+
+  // Assert
+  await expect(page.getByRole('status')).toHaveText('sonic.dat loaded. Games: 1, ROMs: 1.');
+  const summary = page.getByRole('region', { name: 'DAT summary' });
+  await expect(summary.getByRole('definition').last()).toHaveText('Shift_JIS');
+  await expect(bodyRows(page).first()).toContainText(dat.name);
+  expect(watched.problems).toEqual([]);
+});
+
+test('warns about a guessed encoding and reads the DAT again in the chosen one', async ({
+  page
+}) => {
+  // Arrange
+  const watched = await openPage(page);
+  const dat = shiftJisDat((games) =>
+    cmproText({ name: 'Sega - Mega Drive', version: '1', clrmamepro: '', games })
+  );
+  await choose(page, dat.file);
+  await expect(page.getByText(GUESS_HINT)).toBeVisible();
+
+  // Act
+  await pickEncoding(page, 'Shift_JIS');
+
+  // Assert
+  await expect(page.getByRole('status')).toHaveText('sonic.dat loaded. Games: 1, ROMs: 1.');
+  await expect(page.getByText(GUESS_HINT)).toBeHidden();
+  const summary = page.getByRole('region', { name: 'DAT summary' });
+  await expect(summary.getByRole('definition').last()).toHaveText('Shift_JIS');
+  await expect(bodyRows(page).first()).toContainText(dat.name);
+  await expect(page.getByLabel('Text encoding')).toHaveValue('shift_jis');
+  expect(watched.problems).toEqual([]);
+});
 
 test('names the line of a broken ClrMamePro text DAT', async ({ page }) => {
   // Arrange

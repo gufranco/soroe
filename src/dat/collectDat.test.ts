@@ -6,7 +6,6 @@ import { EMPTY_HEADER } from './logiqx/emptyHeader';
 import { gameEntry } from './logiqx/gameEntry';
 import { LogiqxItemKind } from './logiqx/logiqxItemKind';
 import type { LogiqxItem } from './logiqx/types';
-import { TextEncoding } from './textEncoding';
 
 const items = (list: readonly LogiqxItem[]): AsyncIterable<LogiqxItem> => ({
   [Symbol.asyncIterator]: () => {
@@ -32,7 +31,7 @@ describe('collectDat', () => {
     // Assert
     expect(result).toEqual({
       ok: true,
-      dat: { encoding: TextEncoding.Utf8, build: '0.270', debug: true, header, games: [game] }
+      dat: { build: '0.270', debug: true, header, games: [game] }
     });
   });
 
@@ -61,7 +60,7 @@ describe('collectDat', () => {
     // Assert
     expect(result).toEqual({
       ok: true,
-      dat: { encoding: TextEncoding.Utf8, build: '', debug: false, header: EMPTY_HEADER, games: [] }
+      dat: { build: '', debug: false, header: EMPTY_HEADER, games: [] }
     });
   });
 });

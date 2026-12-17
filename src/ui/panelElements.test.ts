@@ -16,6 +16,8 @@ describe('panelElements', () => {
     expect(
       [
         elements.fileInput,
+        elements.encoding,
+        elements.encodingHint,
         elements.status,
         elements.view,
         elements.summary,
@@ -27,6 +29,8 @@ describe('panelElements', () => {
       ].map((element) => element.id)
     ).toEqual([
       'dat-file',
+      'encoding',
+      'encoding-hint',
       'status',
       'dat-view',
       'summary',

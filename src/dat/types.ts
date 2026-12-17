@@ -1,4 +1,5 @@
 import type { DatErrorCode } from './datErrorCode';
+import type { EncodingSource } from './encodingSource';
 import type { ForceMerging } from './forceMerging';
 import type { ForceNodump } from './forceNodump';
 import type { ForcePacking } from './forcePacking';
@@ -101,7 +102,6 @@ export interface DatGame {
 }
 
 export interface DatFile {
-  readonly encoding: TextEncoding;
   readonly build: string;
   readonly debug: boolean;
   readonly header: DatHeader;
@@ -110,6 +110,15 @@ export interface DatFile {
 
 export type DatResult =
   { readonly ok: true; readonly dat: DatFile } | { readonly ok: false; readonly error: DatError };
+
+export interface Decoding {
+  readonly encoding: TextEncoding;
+  readonly source: EncodingSource;
+}
+
+export type DatRead =
+  | { readonly ok: true; readonly dat: DatFile; readonly decoding: Decoding }
+  | { readonly ok: false; readonly error: DatError; readonly decoding: Decoding | null };
 
 export interface DatRow {
   readonly game: string;

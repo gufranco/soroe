@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import { EncodingSource } from '../dat/encodingSource';
 import { ForceMerging } from '../dat/forceMerging';
 import { ForceNodump } from '../dat/forceNodump';
 import { ForcePacking } from '../dat/forcePacking';
 import { TextEncoding } from '../dat/textEncoding';
-import type { DatFile } from '../dat/types';
+import type { DatFile, Decoding } from '../dat/types';
 import { EMPTY_HEADER } from '../dat/logiqx/emptyHeader';
 import { renderSummary } from './renderSummary';
 
@@ -13,8 +14,9 @@ const pairs = (list: HTMLElement): readonly (readonly string[])[] =>
     [...entry.children].map((child) => child.getAttribute('data-i18n') ?? child.textContent)
   );
 
+const DECODING: Decoding = { encoding: TextEncoding.Windows1252, source: EncodingSource.Guessed };
+
 const DAT: DatFile = {
-  encoding: TextEncoding.Windows1252,
   build: '',
   debug: false,
   header: {
@@ -40,6 +42,7 @@ describe('renderSummary', () => {
     renderSummary({
       list,
       dat: DAT,
+      decoding: DECODING,
       counts: { games: 12345, roms: 2, disks: 0 },
       format: new Intl.NumberFormat('en')
     });
@@ -73,6 +76,7 @@ describe('renderSummary', () => {
       renderSummary({
         list,
         dat: { ...DAT, header: { ...DAT.header, clrmamepro } },
+        decoding: DECODING,
         counts: { games: 0, roms: 0, disks: 0 },
         format: new Intl.NumberFormat('en')
       });
@@ -100,7 +104,9 @@ describe('renderSummary', () => {
     [TextEncoding.Utf8, 'UTF-8'],
     [TextEncoding.Utf16Le, 'UTF-16 LE'],
     [TextEncoding.Utf16Be, 'UTF-16 BE'],
-    [TextEncoding.Windows1252, 'Windows-1252']
+    [TextEncoding.Windows1252, 'Windows-1252'],
+    [TextEncoding.ShiftJis, 'Shift_JIS'],
+    [TextEncoding.MacCyrillic, 'Mac OS Cyrillic']
   ])('names the %s text encoding', (encoding, name) => {
     // Arrange
     const list = document.createElement('dl');
@@ -108,7 +114,8 @@ describe('renderSummary', () => {
     // Act
     renderSummary({
       list,
-      dat: { ...DAT, encoding },
+      dat: DAT,
+      decoding: { encoding, source: EncodingSource.Declared },
       counts: { games: 0, roms: 0, disks: 0 },
       format: new Intl.NumberFormat('en')
     });

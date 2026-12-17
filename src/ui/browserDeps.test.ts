@@ -86,10 +86,10 @@ describe('browserDeps', () => {
     // Arrange
     const deps = browserDeps(window);
     const file = new File(['<datafile><game name="a"/></datafile>'], 'a.dat');
-    await deps.readDat(file);
+    await deps.readDat(file, null);
 
     // Act
-    const result = await deps.readDat(file);
+    const result = await deps.readDat(file, null);
 
     // Assert
     expect(result).toMatchObject({ ok: true, dat: { games: [{ name: 'a' }] } });

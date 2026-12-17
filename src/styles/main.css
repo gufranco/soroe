@@ -95,7 +95,8 @@ body {
   color: var(--text-muted);
 }
 
-.language {
+.language,
+.encoding {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -103,7 +104,8 @@ body {
   font-size: 0.875rem;
 }
 
-.language select {
+.language select,
+.encoding select {
   min-height: var(--target);
   min-width: 12rem;
   padding: 0 0.75rem;
@@ -124,6 +126,14 @@ main {
 
 .status {
   margin: 0;
+}
+
+.hint {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid var(--magenta);
+  border-radius: 4px;
+  background: var(--surface);
 }
 
 .visually-hidden {

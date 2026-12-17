@@ -2,35 +2,46 @@ import { toError } from '../logging/toError';
 import { blobText } from './blobText';
 import type { SlicedFile } from './blobText';
 import { DatErrorCode } from './datErrorCode';
+import { EncodingSource } from './encodingSource';
 import { NotUtf8Error } from './notUtf8Error';
 import { readDatText } from './readDatText';
 import { sniffEncoding } from './sniffEncoding';
 import { TextEncoding } from './textEncoding';
-import type { DatResult } from './types';
+import type { DatRead, Decoding } from './types';
 
 const SLICE_BYTES = 1_048_576;
-const HEAD_BYTES = 4;
+const HEAD_BYTES = 1024;
+const GUESSED: Decoding = { encoding: TextEncoding.Windows1252, source: EncodingSource.Guessed };
 
-const failed = (error: unknown): DatResult => ({
+const failed = (decoding: Decoding | null, error: unknown): DatRead => ({
   ok: false,
-  error: { code: DatErrorCode.ReadFailed, line: 0, detail: toError(error).message }
+  error: { code: DatErrorCode.ReadFailed, line: 0, detail: toError(error).message },
+  decoding
 });
 
-const readAs = async (file: SlicedFile, encoding: TextEncoding): Promise<DatResult> => {
+const isStrict = (decoding: Decoding): boolean =>
+  decoding.encoding === TextEncoding.Utf8 && decoding.source !== EncodingSource.Chosen;
+
+const readAs = async (file: SlicedFile, decoding: Decoding): Promise<DatRead> => {
   try {
-    const result = await readDatText(blobText(file, SLICE_BYTES, encoding));
-    return result.ok ? { ok: true, dat: { ...result.dat, encoding } } : result;
+    const options = { encoding: decoding.encoding, fatal: isStrict(decoding) };
+    return { ...(await readDatText(blobText(file, SLICE_BYTES, options))), decoding };
   } catch (error: unknown) {
-    return error instanceof NotUtf8Error ? readAs(file, TextEncoding.Windows1252) : failed(error);
+    return error instanceof NotUtf8Error ? readAs(file, GUESSED) : failed(decoding, error);
   }
 };
 
-export const readDatFile = async (file: SlicedFile): Promise<DatResult> => {
+const readSniffed = async (file: SlicedFile): Promise<DatRead> => {
   try {
     const head = new Uint8Array(await file.slice(0, HEAD_BYTES).arrayBuffer());
-    const sniffed = sniffEncoding(head);
-    return await readAs(file.slice(sniffed.offset), sniffed.encoding);
+    const { offset, ...decoding } = sniffEncoding(head);
+    return await readAs(file.slice(offset), decoding);
   } catch (error: unknown) {
-    return failed(error);
+    return failed(null, error);
   }
 };
+
+export const readDatFile = (file: SlicedFile, chosen: TextEncoding | null): Promise<DatRead> =>
+  chosen === null
+    ? readSniffed(file)
+    : readAs(file, { encoding: chosen, source: EncodingSource.Chosen });

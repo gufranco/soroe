@@ -17,6 +17,22 @@ describe('shellHtml', () => {
     );
   });
 
+  it('labels the text encoding picker and keeps the guess hint hidden', () => {
+    // Arrange
+    const root = document.createElement('div');
+
+    // Act
+    root.innerHTML = shellHtml();
+
+    // Assert
+    expect(root.querySelector('label.encoding select#encoding')).toBeInstanceOf(HTMLSelectElement);
+    expect(root.querySelector('label.encoding [data-i18n="encodingLabel"]')).toBeInstanceOf(
+      HTMLElement
+    );
+    expect(root.querySelector('#encoding-hint')?.getAttribute('role')).toBe('status');
+    expect(root.querySelector('#encoding-hint')?.hasAttribute('hidden')).toBe(true);
+  });
+
   it('lays out a skip link to the main region, a status line and a footer', () => {
     // Arrange
     const root = document.createElement('div');

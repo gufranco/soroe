@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { readDatFile } from '../dat/readDatFile';
-import type { DatResult } from '../dat/types';
+import { TextEncoding } from '../dat/textEncoding';
+import type { DatRead } from '../dat/types';
 import { Locale } from '../i18n/locale';
 import { applyTranslations } from './applyTranslations';
 import { datPanel } from './datPanel';
@@ -69,6 +70,30 @@ const drop = (doc: Document, files: readonly File[]): Event => {
 
 const text = (doc: Document, selector: string): string | null | undefined =>
   doc.querySelector(selector)?.textContent;
+
+const SO_SHIFT_JIS = [0x83, 0x5c];
+const SONIC_SHIFT_JIS = [0x83, 0x5c, 0x83, 0x6a, 0x83, 0x62, 0x83, 0x4e];
+
+const shiftJisDat = (name: readonly number[]): File => {
+  const ascii = (text: string): number[] => [...new TextEncoder().encode(text)];
+  const bytes = [
+    ...ascii('game ( name "'),
+    ...name,
+    ...ascii('" rom ( name "a.bin" size 1 crc 00000001 ) )')
+  ];
+  return new File([new Uint8Array(bytes)], 'sonic.dat');
+};
+
+const choose = (doc: Document, value: string): void => {
+  const picker = doc.querySelector<HTMLSelectElement>('#encoding');
+  if (picker !== null) {
+    picker.value = value;
+    picker.dispatchEvent(new Event('change'));
+  }
+};
+
+const hintShown = (doc: Document): boolean =>
+  doc.querySelector('#encoding-hint')?.hasAttribute('hidden') === false;
 
 const search = (doc: Document, query: string): void => {
   const input = doc.querySelector<HTMLInputElement>('#search');
@@ -169,17 +194,17 @@ describe('datPanel', () => {
 
   it('shows only the answer to the latest read', async () => {
     // Arrange
-    const first = Promise.withResolvers<DatResult>();
-    const second = Promise.withResolvers<DatResult>();
+    const first = Promise.withResolvers<DatRead>();
+    const second = Promise.withResolvers<DatRead>();
     const answers = [first.promise, second.promise].values();
     const { doc } = harness(() => answers.next().value ?? Promise.reject(new Error('extra read')));
     drop(doc, [new File([XML], 'old.dat')]);
     drop(doc, [new File([XML], 'new.dat')]);
 
     // Act
-    second.resolve(await readDatFile(new File([XML], 'new.dat')));
+    second.resolve(await readDatFile(new File([XML], 'new.dat'), null));
     await expect.poll(() => text(doc, '#status')).toBe('new.dat loaded. Games: 2, ROMs: 2.');
-    first.resolve(await readDatFile(new File(['<datafile/>'], 'old.dat')));
+    first.resolve(await readDatFile(new File(['<datafile/>'], 'old.dat'), null));
     await first.promise;
 
     // Assert
@@ -188,8 +213,8 @@ describe('datPanel', () => {
 
   it('logs a reader that stops and says so unless a newer read is under way', async () => {
     // Arrange
-    const first = Promise.withResolvers<DatResult>();
-    const second = Promise.withResolvers<DatResult>();
+    const first = Promise.withResolvers<DatRead>();
+    const second = Promise.withResolvers<DatRead>();
     const answers = [first.promise, second.promise].values();
     const { doc, logged } = harness(
       () => answers.next().value ?? Promise.reject(new Error('extra read'))
@@ -204,5 +229,91 @@ describe('datPanel', () => {
     // Assert
     await expect.poll(() => text(doc, '#status')).toBe('The DAT reader stopped: worker gone');
     expect(logged).toEqual(['the DAT reader failed', 'the DAT reader failed']);
+  });
+
+  it('says when the encoding was a guess and reads the file again in the chosen one', async () => {
+    // Arrange
+    const { doc } = harness();
+    drop(doc, [shiftJisDat(SO_SHIFT_JIS)]);
+    await expect.poll(() => hintShown(doc)).toBe(true);
+    const guessed = text(doc, '#status');
+
+    // Act
+    choose(doc, TextEncoding.ShiftJis);
+
+    // Assert
+    await expect.poll(() => text(doc, '#status')).toBe('sonic.dat loaded. Games: 1, ROMs: 1.');
+    expect(guessed).toContain('sonic.dat, line 1:');
+    expect(hintShown(doc)).toBe(false);
+    expect(text(doc, '#table-body [role="cell"]')).toBe('ソ');
+    expect([...doc.querySelectorAll('#summary dd')].at(-1)?.textContent).toBe('Shift_JIS');
+  });
+
+  it('keeps the chosen encoding for the next file and reads nothing until a file arrives', async () => {
+    // Arrange
+    const encodings: (TextEncoding | null)[] = [];
+    const { doc } = harness((file, encoding) => {
+      encodings.splice(encodings.length, 0, encoding);
+      return readDatFile(file, encoding);
+    });
+    choose(doc, TextEncoding.ShiftJis);
+    const before = [...encodings];
+
+    // Act
+    drop(doc, [shiftJisDat(SONIC_SHIFT_JIS)]);
+
+    // Assert
+    await expect.poll(() => text(doc, '#table-body [role="cell"]')).toBe('ソニック');
+    expect(before).toEqual([]);
+    expect(encodings).toEqual([TextEncoding.ShiftJis]);
+    expect(doc.querySelector<HTMLSelectElement>('#encoding')?.value).toBe('shift_jis');
+    expect(hintShown(doc)).toBe(false);
+  });
+
+  it('goes back to automatic detection when the user picks it', async () => {
+    // Arrange
+    const { doc } = harness();
+    choose(doc, TextEncoding.ShiftJis);
+    drop(doc, [shiftJisDat(SONIC_SHIFT_JIS)]);
+    await expect.poll(() => text(doc, '#table-body [role="cell"]')).toBe('ソニック');
+
+    // Act
+    choose(doc, '');
+
+    // Assert
+    await expect.poll(() => hintShown(doc)).toBe(true);
+    expect([...doc.querySelectorAll('#summary dd')].at(-1)?.textContent).toBe('Windows-1252');
+  });
+
+  it('logs an encoding the picker does not offer and reads nothing', () => {
+    // Arrange
+    const encodings: (TextEncoding | null)[] = [];
+    const { doc, logged } = harness((file, encoding) => {
+      encodings.splice(encodings.length, 0, encoding);
+      return readDatFile(file, encoding);
+    });
+    doc.querySelector('#encoding')?.append(new Option('Klingon', 'klingon'));
+
+    // Act
+    choose(doc, 'klingon');
+
+    // Assert
+    expect(logged).toEqual(['unsupported text encoding chosen']);
+    expect(encodings).toEqual([]);
+  });
+
+  it('names the picker groups in the language shown', () => {
+    // Arrange
+    const { doc, panel } = harness();
+
+    // Act
+    panel.setLocale(Locale.Ja);
+
+    // Assert
+    expect(doc.querySelector('#encoding option')?.textContent).toBe('自動判別');
+    expect(doc.querySelector('#encoding optgroup')?.getAttribute('label')).toBe('Unicode');
+    expect(
+      [...doc.querySelectorAll('#encoding optgroup')].map((group) => group.getAttribute('label'))
+    ).toContain('日本語');
   });
 });

@@ -29,7 +29,9 @@ describe('blobText', () => {
     const blob = new Blob(['﻿Pokémon ポケモン']);
 
     // Act
-    const parts = await Array.fromAsync(blobText(blob, 4, TextEncoding.Utf8));
+    const parts = await Array.fromAsync(
+      blobText(blob, 4, { encoding: TextEncoding.Utf8, fatal: true })
+    );
 
     // Assert
     expect(parts.join('')).toBe('Pokémon ポケモン');
@@ -40,7 +42,9 @@ describe('blobText', () => {
     const recorded = recordSlices(new Blob(['x'.repeat(10)]));
 
     // Act
-    const parts = await Array.fromAsync(blobText(recorded.blob, 4, TextEncoding.Utf8));
+    const parts = await Array.fromAsync(
+      blobText(recorded.blob, 4, { encoding: TextEncoding.Utf8, fatal: true })
+    );
 
     // Assert
     expect(recorded.slices).toEqual([
@@ -56,7 +60,9 @@ describe('blobText', () => {
     const blob = new Blob([]);
 
     // Act
-    const parts = await Array.fromAsync(blobText(blob, 4, TextEncoding.Utf8));
+    const parts = await Array.fromAsync(
+      blobText(blob, 4, { encoding: TextEncoding.Utf8, fatal: true })
+    );
 
     // Assert
     expect(parts).toEqual([]);
@@ -67,7 +73,9 @@ describe('blobText', () => {
     const blob = new Blob([new Uint8Array([0x50, 0x00, 0xdd, 0x30, 0xb1, 0x30])]);
 
     // Act
-    const parts = await Array.fromAsync(blobText(blob, 3, TextEncoding.Utf16Le));
+    const parts = await Array.fromAsync(
+      blobText(blob, 3, { encoding: TextEncoding.Utf16Le, fatal: false })
+    );
 
     // Assert
     expect(parts.join('')).toBe('Pポケ');
@@ -78,7 +86,9 @@ describe('blobText', () => {
     const blob = new Blob([new Uint8Array([0x50, 0x6f, 0x6b, 0xe9, 0x80])]);
 
     // Act
-    const parts = await Array.fromAsync(blobText(blob, 4, TextEncoding.Windows1252));
+    const parts = await Array.fromAsync(
+      blobText(blob, 4, { encoding: TextEncoding.Windows1252, fatal: false })
+    );
 
     // Assert
     expect(parts.join('')).toBe('Poké€');
@@ -89,9 +99,24 @@ describe('blobText', () => {
     const blob = new Blob([new Uint8Array([0x50, 0xe9, 0x41])]);
 
     // Act
-    const reading = Array.fromAsync(blobText(blob, 4, TextEncoding.Utf8));
+    const reading = Array.fromAsync(
+      blobText(blob, 4, { encoding: TextEncoding.Utf8, fatal: true })
+    );
 
     // Assert
     await expect(reading).rejects.toBeInstanceOf(NotUtf8Error);
+  });
+
+  it('replaces bytes that are not UTF-8 when told not to refuse them', async () => {
+    // Arrange
+    const blob = new Blob([new Uint8Array([0x50, 0xe9, 0x41])]);
+
+    // Act
+    const parts = await Array.fromAsync(
+      blobText(blob, 4, { encoding: TextEncoding.Utf8, fatal: false })
+    );
+
+    // Assert
+    expect(parts.join('')).toBe('P\uFFFDA');
   });
 });
