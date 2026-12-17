@@ -1,11 +1,12 @@
 import { ForceMerging } from '../dat/forceMerging';
-import { TextEncoding } from '../dat/textEncoding';
-import type { DatCounts, DatFile } from '../dat/types';
+import type { DatCounts, DatFile, Decoding } from '../dat/types';
 import type { MessageKey } from '../i18n/types';
+import { ENCODING_NAMES } from './encodingNames';
 
 interface SummaryInput {
   readonly list: HTMLElement;
   readonly dat: DatFile;
+  readonly decoding: Decoding;
   readonly counts: DatCounts;
   readonly format: Intl.NumberFormat;
 }
@@ -16,13 +17,6 @@ const MERGING_KEYS: Readonly<Record<ForceMerging, MessageKey>> = {
   [ForceMerging.None]: 'mergingNone',
   [ForceMerging.Split]: 'mergingSplit',
   [ForceMerging.Full]: 'mergingFull'
-};
-
-const ENCODING_NAMES: Readonly<Record<TextEncoding, string>> = {
-  [TextEncoding.Utf8]: 'UTF-8',
-  [TextEncoding.Utf16Le]: 'UTF-16 LE',
-  [TextEncoding.Utf16Be]: 'UTF-16 BE',
-  [TextEncoding.Windows1252]: 'Windows-1252'
 };
 
 const text = (value: string): SummaryValue => (value === '' ? { key: 'notSet' } : { text: value });
@@ -42,7 +36,7 @@ const entries = (input: SummaryInput): readonly (readonly [MessageKey, SummaryVa
   ['summaryDisks', { text: input.format.format(input.counts.disks) }],
   ['summaryMerging', merging(input.dat)],
   ['summaryHeaderRule', text(input.dat.header.clrmamepro?.header ?? '')],
-  ['summaryEncoding', { text: ENCODING_NAMES[input.dat.encoding] }]
+  ['summaryEncoding', { text: ENCODING_NAMES[input.decoding.encoding] }]
 ];
 
 const entryElement = (doc: Document, label: MessageKey, value: SummaryValue): HTMLElement => {

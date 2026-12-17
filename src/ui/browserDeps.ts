@@ -1,16 +1,14 @@
-import type { DatResult } from '../dat/types';
 import { createLogger } from '../logging/createLogger';
 import { createDatClient } from '../worker/createDatClient';
+import type { ReadDat } from '../worker/createDatClient';
 import { createDatWorker } from '../worker/createDatWorker';
 import type { AppDeps } from './types';
 
-type ReadDat = (file: Blob) => Promise<DatResult>;
-
 const lazyDatReader = (): ReadDat => {
   let client: ReadDat | null = null;
-  return (file) => {
+  return (file, encoding) => {
     client ??= createDatClient(createDatWorker());
-    return client(file);
+    return client(file, encoding);
   };
 };
 

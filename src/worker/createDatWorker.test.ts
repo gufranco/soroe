@@ -10,7 +10,7 @@ describe('createDatWorker', () => {
     const file = new File(['<datafile><game name="a"/></datafile>'], 'a.dat');
 
     // Act
-    const result = await createDatClient(worker)(file);
+    const result = await createDatClient(worker)(file, null);
 
     // Assert
     expect(worker).toBeInstanceOf(Worker);

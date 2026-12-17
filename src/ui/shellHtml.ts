@@ -20,8 +20,13 @@ export const shellHtml = (): string => `
       <p class="intake-prompt" data-i18n="dropPrompt"></p>
       <input id="dat-file" class="visually-hidden" type="file" accept=".dat,.xml" />
       <label for="dat-file" class="button" data-i18n="chooseDat"></label>
+      <label class="encoding">
+        <span data-i18n="encodingLabel"></span>
+        <select id="encoding" name="encoding"></select>
+      </label>
     </section>
     <p id="status" class="status" role="status" data-i18n="statusEmpty"></p>
+    <p id="encoding-hint" class="hint" role="status" data-i18n="encodingGuessed" hidden></p>
     <section id="dat-view" class="dat-view" aria-labelledby="summary-heading" hidden>
       <h2 id="summary-heading" class="section-heading" data-i18n="summaryHeading"></h2>
       <dl id="summary" class="summary"></dl>

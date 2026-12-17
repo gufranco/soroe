@@ -1,5 +1,5 @@
-import type { DatResult } from '../dat/types';
 import type { Logger } from '../logging/createLogger';
+import type { ReadDat } from '../worker/createDatClient';
 
 export interface AppDeps {
   readonly doc: Document;
@@ -7,7 +7,7 @@ export interface AppDeps {
   readonly readHash: () => string;
   readonly replaceHash: (hash: string) => void;
   readonly onHashChange: (listener: () => void) => void;
-  readonly readDat: (file: Blob) => Promise<DatResult>;
+  readonly readDat: ReadDat;
   readonly requestFrame: (draw: () => void) => void;
   readonly observeResize: (element: Element, listener: () => void) => void;
   readonly logger: Logger;
@@ -16,6 +16,8 @@ export interface AppDeps {
 
 export interface PanelElements {
   readonly fileInput: HTMLInputElement;
+  readonly encoding: HTMLSelectElement;
+  readonly encodingHint: HTMLElement;
   readonly status: HTMLElement;
   readonly view: HTMLElement;
   readonly summary: HTMLElement;

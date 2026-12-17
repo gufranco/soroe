@@ -1,8 +1,13 @@
 import { toError } from '../logging/toError';
 import { NotUtf8Error } from './notUtf8Error';
-import { TextEncoding } from './textEncoding';
+import type { TextEncoding } from './textEncoding';
 
 export type SlicedFile = Pick<Blob, 'size' | 'slice'>;
+
+export interface TextOptions {
+  readonly encoding: TextEncoding;
+  readonly fatal: boolean;
+}
 
 const decodeSlice = (decoder: TextDecoder, bytes: ArrayBuffer, stream: boolean): string => {
   try {
@@ -15,9 +20,9 @@ const decodeSlice = (decoder: TextDecoder, bytes: ArrayBuffer, stream: boolean):
 export async function* blobText(
   file: SlicedFile,
   sliceBytes: number,
-  encoding: TextEncoding
+  options: TextOptions
 ): AsyncGenerator<string, void, undefined> {
-  const decoder = new TextDecoder(encoding, { fatal: encoding === TextEncoding.Utf8 });
+  const decoder = new TextDecoder(options.encoding, { fatal: options.fatal });
   const count = Math.ceil(file.size / sliceBytes);
   for (let index = 0; index < count; index += 1) {
     const start = index * sliceBytes;

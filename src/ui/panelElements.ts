@@ -3,6 +3,8 @@ import type { PanelElements } from './types';
 
 export const panelElements = (root: ParentNode): PanelElements => ({
   fileInput: requireElement(root, '#dat-file', HTMLInputElement),
+  encoding: requireElement(root, '#encoding', HTMLSelectElement),
+  encodingHint: requireElement(root, '#encoding-hint', HTMLElement),
   status: requireElement(root, '#status', HTMLElement),
   view: requireElement(root, '#dat-view', HTMLElement),
   summary: requireElement(root, '#summary', HTMLElement),

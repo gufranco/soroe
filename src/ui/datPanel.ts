@@ -1,9 +1,14 @@
+import { z } from 'zod';
+
 import { countDat } from '../dat/countDat';
 import { datRows } from '../dat/datRows';
+import { EncodingSource } from '../dat/encodingSource';
 import { filterRows } from '../dat/filterRows';
-import type { DatCounts, DatFile, DatResult, DatRow } from '../dat/types';
+import { TextEncoding } from '../dat/textEncoding';
+import type { DatCounts, DatFile, DatRead, DatRow, Decoding } from '../dat/types';
 import { Locale } from '../i18n/locale';
 import { toError } from '../logging/toError';
+import { encodingOptions } from './encodingOptions';
 import { panelStatus } from './panelStatus';
 import type { PanelStatus } from './panelStatus';
 import { renderSummary } from './renderSummary';
@@ -22,8 +27,12 @@ export interface DatPanel {
   readonly setLocale: (locale: Locale) => void;
 }
 
+const AUTOMATIC = '';
+const encodingSchema = z.enum(TextEncoding);
+
 interface Loaded {
   readonly dat: DatFile;
+  readonly decoding: Decoding;
   readonly counts: DatCounts;
   readonly rows: readonly DatRow[];
 }
@@ -34,6 +43,9 @@ interface PanelState {
   readonly loaded: Loaded | null;
   readonly visible: readonly DatRow[];
   readonly reads: number;
+  readonly file: File | null;
+  readonly chosen: TextEncoding | null;
+  readonly decoding: Decoding | null;
 }
 
 interface Context extends PanelInput {
@@ -42,7 +54,7 @@ interface Context extends PanelInput {
 
 const paintLoaded = (context: Context, loaded: Loaded, state: PanelState): void => {
   const format = new Intl.NumberFormat(state.locale);
-  renderSummary({ list: context.elements.summary, dat: loaded.dat, counts: loaded.counts, format });
+  renderSummary({ list: context.elements.summary, ...loaded, format });
   showMessage(context.elements.rowCount, 'rowCount', {
     shown: format.format(state.visible.length),
     total: format.format(loaded.rows.length)
@@ -50,8 +62,22 @@ const paintLoaded = (context: Context, loaded: Loaded, state: PanelState): void 
   context.table.setFormat(format);
 };
 
+const paintEncoding = (context: Context, previous: PanelState, state: PanelState): void => {
+  const { elements, deps } = context;
+  if (previous.locale !== state.locale || previous.chosen !== state.chosen) {
+    elements.encoding.replaceChildren(
+      ...encodingOptions({ doc: deps.doc, locale: state.locale, chosen: state.chosen })
+    );
+  }
+  elements.encodingHint.toggleAttribute(
+    'hidden',
+    state.decoding?.source !== EncodingSource.Guessed
+  );
+};
+
 const paint = (context: Context, previous: PanelState, state: PanelState): void => {
   const { elements } = context;
+  paintEncoding(context, previous, state);
   showMessage(
     elements.status,
     state.status.key,
@@ -70,19 +96,22 @@ const paint = (context: Context, previous: PanelState, state: PanelState): void 
 const visibleRows = (loaded: Loaded | null, query: string): readonly DatRow[] =>
   loaded === null ? [] : filterRows(loaded.rows, query);
 
-const afterRead = (name: string, result: DatResult, query: string): Partial<PanelState> => {
-  if (!result.ok) {
-    return { status: panelStatus.failed(name, result.error), loaded: null, visible: [] };
+const afterRead = (name: string, read: DatRead, query: string): Partial<PanelState> => {
+  if (!read.ok) {
+    const status = panelStatus.failed(name, read.error);
+    return { status, loaded: null, visible: [], decoding: read.decoding };
   }
   const loaded: Loaded = {
-    dat: result.dat,
-    counts: countDat(result.dat.games),
-    rows: datRows(result.dat.games)
+    dat: read.dat,
+    decoding: read.decoding,
+    counts: countDat(read.dat.games),
+    rows: datRows(read.dat.games)
   };
   return {
     status: panelStatus.loaded(name, loaded.counts),
     loaded,
-    visible: visibleRows(loaded, query)
+    visible: visibleRows(loaded, query),
+    decoding: read.decoding
   };
 };
 
@@ -127,7 +156,10 @@ const INITIAL_STATE: PanelState = {
   status: panelStatus.empty,
   loaded: null,
   visible: [],
-  reads: 0
+  reads: 0,
+  file: null,
+  chosen: null,
+  decoding: null
 };
 
 const createStore = (context: Context): Store => {
@@ -145,9 +177,9 @@ const createStore = (context: Context): Store => {
 const readFile = (context: Context, store: Store, file: File): void => {
   const reads = store.get().reads + 1;
   const current = (): boolean => store.get().reads === reads;
-  store.update({ reads, status: panelStatus.reading(file.name) });
+  store.update({ reads, file, status: panelStatus.reading(file.name), decoding: null });
   context.deps
-    .readDat(file)
+    .readDat(file, store.get().chosen)
     .then((result) => {
       if (current()) {
         store.update(afterRead(file.name, result, context.elements.search.value));
@@ -161,10 +193,38 @@ const readFile = (context: Context, store: Store, file: File): void => {
     });
 };
 
+const chosenEncoding = (value: string): TextEncoding | null | undefined => {
+  const parsed = encodingSchema.safeParse(value);
+  if (parsed.success) {
+    return parsed.data;
+  }
+  return value === AUTOMATIC ? null : undefined;
+};
+
+const listenForEncoding = (context: Context, store: Store): void => {
+  const { encoding } = context.elements;
+  encoding.addEventListener('change', () => {
+    const chosen = chosenEncoding(encoding.value);
+    if (chosen === undefined) {
+      context.deps.logger.error({ value: encoding.value }, 'unsupported text encoding chosen');
+      return;
+    }
+    store.update({ chosen });
+    const { file } = store.get();
+    if (file !== null) {
+      readFile(context, store, file);
+    }
+  });
+};
+
 export const datPanel = (input: PanelInput): DatPanel => {
   const { elements, deps } = input;
   const context: Context = { ...input, table: virtualTable({ ...elements, ...deps }) };
   const store = createStore(context);
+  elements.encoding.replaceChildren(
+    ...encodingOptions({ doc: deps.doc, locale: INITIAL_STATE.locale, chosen: null })
+  );
+  listenForEncoding(context, store);
   listenForFiles(
     context,
     (file) => {

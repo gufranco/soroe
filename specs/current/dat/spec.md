@@ -45,7 +45,7 @@ What the page does with a DAT the user hands it.
 - WHEN the user chooses it
 - THEN the DAT loads, the CRC32 reads as eight digits with the zero restored, the description shows the quotes, and the name keeps its parentheses
 
-### Requirement: The page MUST read a DAT in UTF-8, UTF-16 or Windows-1252 and name the encoding it used
+### Requirement: The page MUST read a DAT in the text encoding it was saved in and name that encoding
 
 #### Scenario: UTF-16 with a byte order mark
 
@@ -53,11 +53,31 @@ What the page does with a DAT the user hands it.
 - WHEN the user chooses it
 - THEN the game name shows those letters and the summary names the encoding UTF-16 LE or UTF-16 BE
 
+#### Scenario: An XML declaration names the encoding
+
+- GIVEN a Logiqx DAT that starts with `<?xml version="1.0" encoding="Shift_JIS"?>` and holds a game named `ソニック` in Shift_JIS bytes
+- WHEN the user chooses it
+- THEN the game name reads `ソニック`, the summary names the encoding Shift_JIS, and no warning is shown
+
+### Requirement: The page MUST warn when it guesses a text encoding and MUST let the user read the DAT again in another one
+
 #### Scenario: Bytes that are not UTF-8
 
-- GIVEN a DAT whose bytes are not valid UTF-8, such as `é` saved as the single byte E9
+- GIVEN a DAT whose bytes are not valid UTF-8, such as `é` saved as the single byte E9, and that names no encoding
 - WHEN the user chooses it
-- THEN the page reads it again as Windows-1252, shows `é`, and the summary names the encoding Windows-1252
+- THEN the page reads it as Windows-1252, shows `é`, the summary names the encoding Windows-1252, and a notice says the encoding was a guess and how to choose another
+
+#### Scenario: Choosing the encoding
+
+- GIVEN a ClrMamePro DAT saved as Shift_JIS without any encoding marker, which loads with wrong names or fails under the guess
+- WHEN the user picks Shift_JIS in the text encoding picker
+- THEN the page reads the same file again, the game names read correctly, the summary names Shift_JIS, and the notice disappears
+
+#### Scenario: The choice stays
+
+- GIVEN the user picked an encoding
+- WHEN another DAT is chosen
+- THEN it is read in the picked encoding until the user picks another one or Detect automatically
 
 #### Scenario: Counts of one
 
